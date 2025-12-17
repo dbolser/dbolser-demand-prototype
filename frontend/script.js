@@ -123,7 +123,9 @@ function renderResultTables(groupsData) {
                             <th>Title</th>
                             <th>Stage</th>
                             <th>Funder</th>
-                            <th>Contract Value</th> <th>Actions</th>
+                            <th>Contract Value</th>
+                            <th>Closing Date</th>
+                            <th>Actions</th>
                             <th style="text-align:center;">Include</th>
                         </tr>
                     </thead>
@@ -134,7 +136,9 @@ function renderResultTables(groupsData) {
                                 <td><strong>${item.title}</strong></td>
                                 <td>${item.stage}</td>
                                 <td>${item.funder}</td>
-                                <td>${item.value}</td> <td><button class="btn-view" data-id="${item.id}">View</button></td>
+                                <td>${item.value}</td>
+                                <td>${item.closingDate}</td>  
+                                <td><button class="btn-view" data-id="${item.id}">View</button></td>
                                 <td style="text-align:center;">
                                     <input type="checkbox" class="report-check" value="${item.id}">
                                 </td>
