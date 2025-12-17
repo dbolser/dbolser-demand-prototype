@@ -4,13 +4,14 @@ let groupCounter = 0;
 
 // --- 2. Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
-    // Add initial group
-    addGroup();
+    addGroup(); // Add initial group
 
     document.getElementById('btn-add-group').addEventListener('click', addGroup);
     document.getElementById('btn-search').addEventListener('click', performSearch);
+    
+    // NEW: Report Generation Listener
+    document.getElementById('btn-report').addEventListener('click', generateReport);
 
-    // Event Delegation for View Details (since tables are dynamic)
     document.getElementById('results-wrapper').addEventListener('click', function(e) {
         if (e.target && e.target.classList.contains('btn-view')) {
             const id = e.target.getAttribute('data-id');
@@ -25,12 +26,10 @@ function addGroup() {
     groupCounter++;
     const container = document.getElementById('groups-container');
     
-    // Create Group Card
     const groupCard = document.createElement('div');
     groupCard.className = 'group-card';
     groupCard.setAttribute('data-group-id', `group-${groupCounter}`);
     
-    // Header (Title + Add Text Button)
     const header = document.createElement('div');
     header.className = 'group-header';
     header.innerHTML = `
@@ -38,13 +37,9 @@ function addGroup() {
         <button class="btn-add-text" onclick="addInputToGroup(this)">+ Text</button>
     `;
     
-    // Container for inputs
     const inputsContainer = document.createElement('div');
     inputsContainer.className = 'group-inputs';
-    
-    // Add first input automatically
-    const firstInputDiv = createInputDiv();
-    inputsContainer.appendChild(firstInputDiv);
+    inputsContainer.appendChild(createInputDiv()); // Add first input
 
     groupCard.appendChild(header);
     groupCard.appendChild(inputsContainer);
@@ -52,7 +47,6 @@ function addGroup() {
 }
 
 function addInputToGroup(btn) {
-    // Find the inputs container within this group card
     const groupCard = btn.closest('.group-card');
     const inputsContainer = groupCard.querySelector('.group-inputs');
     inputsContainer.appendChild(createInputDiv());
@@ -73,23 +67,16 @@ function createInputDiv() {
 // --- 4. Search Logic ---
 
 async function performSearch() {
-    // 1. Collect Data grouped by Card
     const groupCards = document.querySelectorAll('.group-card');
     const payload = [];
 
     groupCards.forEach(card => {
         const groupId = card.getAttribute('data-group-id');
         const inputs = card.querySelectorAll('textarea.search-term');
-        const terms = Array.from(inputs)
-                           .map(input => input.value)
-                           .filter(val => val.trim() !== "");
+        const terms = Array.from(inputs).map(i => i.value).filter(v => v.trim() !== "");
         
-        // Only send groups that have at least one term
         if (terms.length > 0) {
-            payload.push({
-                groupId: groupId,
-                terms: terms
-            });
+            payload.push({ groupId: groupId, terms: terms });
         }
     });
 
@@ -98,12 +85,10 @@ async function performSearch() {
         return;
     }
 
-    // 2. UI Loading State
     const wrapper = document.getElementById('results-wrapper');
     wrapper.innerHTML = `<p class="empty-state">Loading results...</p>`;
 
     try {
-        // 3. API Call
         const response = await fetch(`${API_BASE_URL}/search`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -125,21 +110,16 @@ async function performSearch() {
 
 function renderResultTables(groupsData) {
     const wrapper = document.getElementById('results-wrapper');
-    wrapper.innerHTML = ''; // Clear loading
+    wrapper.innerHTML = ''; 
 
     if (groupsData.length === 0) {
         wrapper.innerHTML = `<p class="empty-state">No results found.</p>`;
         return;
     }
 
-    // Loop through each group result and create a table card
     groupsData.forEach(group => {
         const card = document.createElement('div');
         card.className = 'result-table-card';
-
-        // Find the friendly name (e.g., "Group 1") based on ID? 
-        // For now, we just use the ID or construct a display title
-        // Since we passed "group-1" as ID, we can format it nicely
         const title = group.groupId.replace('-', ' ').toUpperCase();
 
         const html = `
@@ -157,7 +137,8 @@ function renderResultTables(groupsData) {
                             <th>Title</th>
                             <th>Stage</th>
                             <th>Funder</th>
-                            <th>Action</th>
+                            <th>Actions</th>
+                            <th style="text-align:center;">Include</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -169,6 +150,9 @@ function renderResultTables(groupsData) {
                                 <td>${item.funder}</td>
                                 <td>
                                     <button class="btn-view" data-id="${item.id}">View</button>
+                                </td>
+                                <td style="text-align:center;">
+                                    <input type="checkbox" class="report-check" value="${item.id}" title="Include in report">
                                 </td>
                             </tr>
                         `).join('')}
@@ -182,7 +166,26 @@ function renderResultTables(groupsData) {
     });
 }
 
-// --- 6. Details Logic (Unchanged) ---
+// --- 6. Report Generation Logic ---
+
+function generateReport() {
+    // Find all checked boxes
+    const checkedBoxes = document.querySelectorAll('.report-check:checked');
+    
+    if (checkedBoxes.length === 0) {
+        alert("No items selected. Please check the 'Include' box for items you want in the report.");
+        return;
+    }
+
+    // Gather IDs
+    const selectedIds = Array.from(checkedBoxes).map(box => box.value);
+    
+    // In a real app, you would send this list to the backend to generate a PDF/CSV
+    console.log("Generating report for IDs:", selectedIds);
+    alert(`Report generated for ${selectedIds.length} items!\n\nIDs: ${selectedIds.join(", ")}`);
+}
+
+// --- 7. Details Logic ---
 
 async function fetchDetails(id) {
     const container = document.getElementById('details-container');

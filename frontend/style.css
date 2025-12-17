@@ -48,7 +48,6 @@ body {
     background-color: #ffffff;
 }
 
-/* Group Card Styling */
 .group-card {
     background: #f9f9f9;
     border: 1px solid #ddd;
@@ -64,11 +63,7 @@ body {
     margin-bottom: 10px;
 }
 
-.group-title {
-    font-weight: bold;
-    color: #555;
-    font-size: 0.95rem;
-}
+.group-title { font-weight: bold; color: #555; font-size: 0.95rem; }
 
 .btn-add-text {
     background: transparent;
@@ -77,11 +72,10 @@ body {
     font-size: 0.7rem;
     padding: 2px 6px;
     border-radius: 3px;
+    cursor: pointer;
 }
 
-.input-wrapper {
-    margin-bottom: 8px;
-}
+.input-wrapper { margin-bottom: 8px; }
 
 textarea.search-term {
     width: 100%;
@@ -94,28 +88,44 @@ textarea.search-term {
     font-family: inherit;
 }
 
-/* --- UPDATED: Column 2: Results (Vertical Stack) --- */
+/* --- Column 2: Results --- */
 #col-2 {
     flex: 2;
     background-color: #fcfcfc;
-    /* We handle scrolling inside #results-wrapper now */
-    overflow: hidden; 
+    overflow: hidden; /* Scroll handled by wrapper */
 }
+
+/* NEW: Header Row to align Title and Report Button */
+.column-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.column-header-row h2 { margin-bottom: 0; }
+
+/* NEW: Report Button Style */
+.btn-report {
+    background-color: #17a2b8; /* Cyan-ish color */
+    color: white;
+    font-size: 0.9rem;
+}
+.btn-report:hover { background-color: #138496; }
+
 
 #results-wrapper {
     display: flex;
-    flex-direction: column; /* CHANGED: Stack vertically */
+    flex-direction: column; 
     gap: 20px;
-    height: 100%;
-    overflow-y: auto; /* Scroll vertically */
-    padding-right: 10px; /* Space for scrollbar */
+    height: calc(100% - 60px); /* Adjust height to account for header/button */
+    overflow-y: auto; 
+    padding-right: 10px; 
     padding-bottom: 20px;
 }
 
-/* Individual Table Card */
 .result-table-card {
-    width: 100%; /* CHANGED: Take full width */
-    box-sizing: border-box; /* Ensure padding doesn't break width */
+    width: 100%; 
+    box-sizing: border-box;
     background: white;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -123,7 +133,6 @@ textarea.search-term {
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     display: flex;
     flex-direction: column;
-    /* Removed max-height so it shows all rows, or keep it if you want internal scroll */
 }
 
 .table-title-row {
@@ -135,10 +144,7 @@ textarea.search-term {
     padding-bottom: 8px;
 }
 
-.table-scroll-area {
-    /* Optional: If tables are huge, allow internal scroll, otherwise let them expand */
-    overflow-x: auto; 
-}
+.table-scroll-area { overflow-x: auto; }
 
 /* --- Column 3: Details --- */
 #col-3 {
@@ -147,7 +153,7 @@ textarea.search-term {
     border-right: none;
 }
 
-/* --- Standard Components --- */
+/* --- Components --- */
 h2 { margin-top: 0; color: #333; font-size: 1.2rem; }
 
 .controls { margin-bottom: 20px; display: flex; gap: 10px; }
@@ -186,6 +192,7 @@ th, td {
     text-align: left;
     padding: 8px;
     border-bottom: 1px solid #ddd;
+    vertical-align: middle; /* Vertically align checkbox */
 }
 th { background-color: #f8f9fa; color: #555; }
 
