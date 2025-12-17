@@ -16,13 +16,13 @@ body {
 
 /* Column 1: Input Area */
 #col-1 {
-    flex: 0 0 250px;
+    flex: 0 0 300px;
     background-color: #ffffff;
 }
 
 /* Column 2: Results Table */
 #col-2 {
-    flex: 2;
+    flex: 1;
     background-color: #fcfcfc;
 }
 
