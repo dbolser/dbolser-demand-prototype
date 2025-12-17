@@ -18,19 +18,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function addNewInput() {
     const container = document.getElementById('input-container');
-    
-    // Count existing groups to determine the number for the label
     const currentCount = container.querySelectorAll('.input-group').length + 1;
 
     const div = document.createElement('div');
     div.className = 'input-group';
     
-    // Create Label
     const label = document.createElement('label');
     label.className = 'input-label';
     label.textContent = `Summary ${currentCount}`;
     
-    // Create Text Area (instead of Input)
     const textarea = document.createElement('textarea');
     textarea.className = 'search-term';
     textarea.placeholder = 'Enter description details...';
@@ -41,7 +37,6 @@ function addNewInput() {
 }
 
 async function performSearch() {
-    // Select textarea elements specifically
     const inputs = document.querySelectorAll('textarea.search-term');
     const terms = Array.from(inputs).map(input => input.value).filter(val => val.trim() !== "");
 
@@ -51,27 +46,24 @@ async function performSearch() {
     }
 
     const tbody = document.getElementById('results-body');
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Loading data from server...</td></tr>`;
+    // Note: Updated colspan to 7 to match new column count
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Loading data from server...</td></tr>`;
 
     try {
         const response = await fetch(`${API_BASE_URL}/search`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ terms: terms })
         });
 
-        if (!response.ok) {
-            throw new Error(`Server error: ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
 
         const data = await response.json();
         renderTable(data);
 
     } catch (error) {
         console.error("Search failed:", error);
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red;">Error connecting to server. Is it running?</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:red;">Error connecting to server. Is it running?</td></tr>`;
     }
 }
 
@@ -80,15 +72,18 @@ function renderTable(data) {
     tbody.innerHTML = ''; 
 
     if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No results found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No results found.</td></tr>`;
         return;
     }
 
     data.forEach(item => {
         const tr = document.createElement('tr');
+        // UPDATED: Added columns for Stage and Funder
         tr.innerHTML = `
             <td>${item.score}</td>
             <td><strong>${item.title}</strong></td>
+            <td>${item.stage}</td>
+            <td>${item.funder}</td>
             <td>${item.closingDate}</td>
             <td>${item.value}</td>
             <td>
@@ -105,10 +100,7 @@ async function fetchDetails(id) {
 
     try {
         const response = await fetch(`${API_BASE_URL}/details/${id}`);
-
-        if (!response.ok) {
-            throw new Error(`Server error: ${response.status}`);
-        }
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
 
         const item = await response.json();
         renderDetails(item);
@@ -121,12 +113,15 @@ async function fetchDetails(id) {
 
 function renderDetails(item) {
     const container = document.getElementById('details-container');
+    // UPDATED: Added Stage and Funder to details view as well
     container.innerHTML = `
         <div class="detail-card">
             <h3>${item.title}</h3>
             <hr>
             <div class="detail-row"><span class="detail-label">Project ID:</span> <span>${item.id}</span></div>
             <div class="detail-row"><span class="detail-label">Match Score:</span> <span style="color: green; font-weight:bold;">${item.score}</span></div>
+            <div class="detail-row"><span class="detail-label">Stage:</span> <span>${item.stage}</span></div>
+            <div class="detail-row"><span class="detail-label">Funder:</span> <span>${item.funder}</span></div>
             <div class="detail-row"><span class="detail-label">Contract Value:</span> <span>${item.value}</span></div>
             <div class="detail-row"><span class="detail-label">Closing Date:</span> <span>${item.closingDate}</span></div>
             <div class="detail-row"><span class="detail-label">Department:</span> <span>${item.department}</span></div>
