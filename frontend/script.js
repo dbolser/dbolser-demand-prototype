@@ -28,7 +28,7 @@ function addNewInput() {
     // Create Label
     const label = document.createElement('label');
     label.className = 'input-label';
-    label.textContent = `Invention/Patent ${currentCount}`;
+    label.textContent = `Summary ${currentCount}`;
     
     // Create Text Area (instead of Input)
     const textarea = document.createElement('textarea');

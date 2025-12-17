@@ -4,52 +4,49 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     height: 100vh;
     display: flex;
-    flex-direction: column; /* Stack Header on top of Main Content */
+    flex-direction: column; 
     background-color: #f4f4f9;
 }
 
-/* --- NEW: Top Header Styling --- */
+/* --- UPDATED: Top Header Styling --- */
 #top-bar {
-    flex: 0 0 60px; /* Fixed height for header */
+    flex: 0 0 60px; 
     background-color: #ffffff;
     border-bottom: 1px solid #ccc;
     display: flex;
-    align-items: center;
-    padding: 0 20px;
+    align-items: center; 
+    
+    /* THE KEY CHANGE: Pushes first item left, last item right */
+    justify-content: space-between; 
+    
+    padding: 0 20px; 
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    z-index: 10; /* Ensure shadow sits on top of columns */
-}
-
-.logo-container {
-    display: flex;
-    align-items: center;
-    gap: 15px;
+    z-index: 10; 
 }
 
 .top-logo {
-    height: 40px; /* Adjust based on your SVG aspect ratio */
+    height: 40px; 
     width: auto;
 }
 
 .app-title {
     font-size: 1.5rem;
-    font-weight: bold;
     color: #333;
     letter-spacing: 0.5px;
-    text-align: right;
+    text-align: right; /* Text aligns to the right */
 }
 
 /* --- Main Content Area --- */
 #main-content {
-    display: flex; /* Row layout for the 3 columns */
-    flex: 1; /* Take up remaining height */
-    overflow: hidden; /* Prevent body scroll, let columns scroll individually */
+    display: flex; 
+    flex: 1; 
+    overflow: hidden; 
 }
 
 /* --- Column Definitions --- */
 .column {
     padding: 20px;
-    overflow-y: auto; /* Allows independent scrolling */
+    overflow-y: auto; 
     border-right: 1px solid #ccc;
 }
 
@@ -71,7 +68,12 @@ body {
 }
 
 /* --- Components --- */
-h2 { margin-top: 0; color: #333; font-size: 1.2rem; }
+h2 { 
+    margin-top: 0; 
+    color: #333; 
+    font-size: 1.2rem; 
+    text-align: left;
+}
 
 /* Buttons */
 .controls { margin-bottom: 20px; display: flex; gap: 10px; }
@@ -113,6 +115,7 @@ button {
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    text-align: left;
 }
 
 textarea.search-term {
