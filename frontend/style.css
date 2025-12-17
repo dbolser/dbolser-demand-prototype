@@ -1,0 +1,102 @@
+/* --- General Layout --- */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    height: 100vh;
+    display: flex;
+    background-color: #f4f4f9;
+}
+
+/* --- Column Definitions --- */
+.column {
+    padding: 20px;
+    overflow-y: auto;
+    border-right: 1px solid #ccc;
+}
+
+/* Column 1: Input Area */
+#col-1 {
+    flex: 0 0 250px;
+    background-color: #ffffff;
+}
+
+/* Column 2: Results Table */
+#col-2 {
+    flex: 2;
+    background-color: #fcfcfc;
+}
+
+/* Column 3: Details View */
+#col-3 {
+    flex: 1;
+    background-color: #ffffff;
+    border-right: none;
+}
+
+/* --- Components --- */
+h2 { margin-top: 0; color: #333; font-size: 1.2rem; }
+
+/* Buttons & Inputs */
+.controls { margin-bottom: 20px; display: flex; gap: 10px; }
+
+button {
+    padding: 8px 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    transition: background 0.2s;
+}
+
+.btn-add { background-color: #28a745; color: white; }
+.btn-add:hover { background-color: #218838; }
+
+.btn-search { background-color: #007bff; color: white; }
+.btn-search:hover { background-color: #0069d9; }
+
+.btn-view {
+    background-color: #6c757d;
+    color: white;
+    font-size: 0.8rem;
+    padding: 5px 10px;
+}
+.btn-view:hover { background-color: #5a6268; }
+
+.input-group { margin-bottom: 10px; }
+input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+th, td {
+    text-align: left;
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+}
+
+th { background-color: #eee; color: #555; }
+tr:hover { background-color: #f1f1f1; }
+
+/* Details Card */
+.detail-card {
+    border: 1px solid #e0e0e0;
+    padding: 20px;
+    border-radius: 8px;
+    background: #fafafa;
+}
+.detail-row { margin-bottom: 10px; }
+.detail-label { font-weight: bold; color: #555; display: block; }
+
+.empty-state { color: #888; font-style: italic; }

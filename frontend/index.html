@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-Column Search Application</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <div id="col-1" class="column">
+        <h2>Search Parameters</h2>
+        <div class="controls">
+            <button id="btn-add" class="btn-add">+ Add</button>
+            <button id="btn-search" class="btn-search">Search</button>
+        </div>
+        <div id="input-container">
+            <div class="input-group">
+                <input type="text" class="search-term" placeholder="Enter keyword...">
+            </div>
+        </div>
+    </div>
+
+    <div id="col-2" class="column">
+        <h2>Results</h2>
+        <table id="results-table">
+            <thead>
+                <tr>
+                    <th>Score</th>
+                    <th>Title</th>
+                    <th>Closing Date</th>
+                    <th>Contract Value</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+                <tr>
+                    <td colspan="5" class="empty-state" style="text-align: center;">
+                        Add keywords and search to see results.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="col-3" class="column">
+        <h2>Details View</h2>
+        <div id="details-container">
+            <p class="empty-state">Select "View Details" on a row to see full information here.</p>
+        </div>
+    </div>
+
+</body>
+</html>
