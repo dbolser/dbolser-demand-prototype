@@ -63,7 +63,7 @@ body {
     margin-bottom: 10px;
 }
 
-.group-title { font-weight: bold; color: #555; font-size: 0.95rem; }
+.group-title { font-weight: bold; color: #555; font-size: 0.95rem; ; text-transform: uppercase;}
 
 .btn-add-text {
     background: transparent;
@@ -104,8 +104,7 @@ textarea.search-term {
 .column-header-row h2 { margin-bottom: 0; }
 
 .btn-report {
-    background-color: #17a2b8; 
-    color: white;
+  background-color: #007bff; color: white;
     font-size: 0.9rem;
 }
 .btn-report:hover { background-color: #138496; }
@@ -203,6 +202,7 @@ th { background-color: #f8f9fa; color: #555; }
 .detail-row { margin-bottom: 10px; }
 .detail-label { font-weight: bold; color: #555; display: block; }
 .empty-state { color: #888; font-style: italic; }
+
 
 .report-item-card {
     border: 1px solid #ddd;

@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// --- 3. UI Logic: Groups (Unchanged) ---
+// --- 3. UI Logic: Groups ---
 function addGroup() {
     groupCounter++;
     const container = document.getElementById('groups-container');
@@ -58,7 +58,7 @@ function createInputDiv() {
     return div;
 }
 
-// --- 4. Search Logic (Unchanged) ---
+// --- 4. Search Logic ---
 async function performSearch() {
     const groupCards = document.querySelectorAll('.group-card');
     const payload = [];
@@ -93,7 +93,7 @@ async function performSearch() {
     }
 }
 
-// --- 5. Rendering Tables (Unchanged) ---
+// --- 5. Rendering Tables ---
 function renderResultTables(groupsData) {
     const wrapper = document.getElementById('results-wrapper');
     wrapper.innerHTML = ''; 
@@ -123,7 +123,7 @@ function renderResultTables(groupsData) {
                             <th>Title</th>
                             <th>Stage</th>
                             <th>Funder</th>
-                            <th>Actions</th>
+                            <th>Contract Value</th> <th>Actions</th>
                             <th style="text-align:center;">Include</th>
                         </tr>
                     </thead>
@@ -134,7 +134,7 @@ function renderResultTables(groupsData) {
                                 <td><strong>${item.title}</strong></td>
                                 <td>${item.stage}</td>
                                 <td>${item.funder}</td>
-                                <td><button class="btn-view" data-id="${item.id}">View</button></td>
+                                <td>${item.value}</td> <td><button class="btn-view" data-id="${item.id}">View</button></td>
                                 <td style="text-align:center;">
                                     <input type="checkbox" class="report-check" value="${item.id}">
                                 </td>
@@ -149,27 +149,22 @@ function renderResultTables(groupsData) {
     });
 }
 
-// --- 6. UPDATED: Report Generation Logic ---
+// --- 6. Report Generation Logic ---
 
 async function generateReport() {
-    // 1. Find all checked boxes
     const checkedBoxes = document.querySelectorAll('.report-check:checked');
-
     
     if (checkedBoxes.length === 0) {
-        alert("No items selected. Please check the 'Include' box for items you want in the report.");
+        alert("No items selected.");
         return;
     }
 
-    // 2. Gather IDs and convert to Integers
     const selectedIds = Array.from(checkedBoxes).map(box => parseInt(box.value));
     
-    // 3. Update Details View to show Loading
     const detailsContainer = document.getElementById('details-container');
     detailsContainer.innerHTML = '<p class="empty-state">Generating report...</p>';
 
     try {
-        // 4. Send IDs to Backend
         const response = await fetch(`${API_BASE_URL}/report`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -179,8 +174,6 @@ async function generateReport() {
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
 
         const reportData = await response.json();
-        
-        // 5. Render Report in Column 3
         renderReportView(reportData);
 
     } catch (error) {
@@ -194,32 +187,33 @@ function renderReportView(data) {
     
     let html = `
         <div style="padding-bottom: 20px; border-bottom: 2px solid #eee; margin-bottom: 20px;">
-            <h2 style="color: #17a2b8; margin-bottom:5px;">${data.reportTitle}</h2>
-            <p><strong>Total Items:</strong> ${data.count}</p>
+            <h2 style="margin-bottom:5px;">${data.reportTitle}</h2>
+            <p><strong>Total Items Selected:</strong> ${data.count}</p>
         </div>
+        
+        <div class="report-list-container">
+            <h4 style="color:#555; margin-bottom:10px;">Selected IDs:</h4>
+            <ul style="list-style-type: none; padding: 0;">
     `;
 
-    // Loop through report items and stack them
-    data.items.forEach(item => {
+    // Loop through IDs and list them
+    data.ids.forEach(id => {
         html += `
-            <div class="report-item-card">
-                <h4 style="margin:0 0 10px 0; color:#333;">${item.title}</h4>
-                <div class="detail-row"><span class="detail-label">ID:</span> <span>${item.id}</span></div>
-                <div class="detail-row"><span class="detail-label">Score:</span> <span>${item.score}</span></div>
-                <div class="detail-row"><span class="detail-label">Value:</span> <span>${item.value}</span></div>
-                <div class="detail-row"><span class="detail-label">Funder:</span> <span>${item.funder}</span></div>
-                <div style="margin-top:10px; font-size:0.9rem; color:#666;">
-                   ${item.description}
-                </div>
-            </div>
+            <li style="padding: 8px; border-bottom: 1px solid #eee; font-family: monospace; font-size: 1.1rem;">
+                ID: <strong>${id}</strong>
+            </li>
         `;
     });
+
+    html += `
+            </ul>
+        </div>
+    `;
 
     container.innerHTML = html;
 }
 
-// --- 7. Single Item Details Logic (Unchanged) ---
-
+// --- 7. Details Logic ---
 async function fetchDetails(id) {
     const container = document.getElementById('details-container');
     container.innerHTML = '<p class="empty-state">Loading details...</p>';

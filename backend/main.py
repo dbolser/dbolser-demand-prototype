@@ -40,7 +40,6 @@ MOCK_DATA = [
 async def search_items(request: SearchRequest):
     response_data = []
     for group in request.groups:
-        # Random logic for demo purposes
         group_results_raw = random.sample(MOCK_DATA, k=random.randint(1, 3))
         
         total_score_val = sum(item["score_val"] for item in group_results_raw)
@@ -73,17 +72,13 @@ async def get_details(item_id: int):
     else:
         raise HTTPException(status_code=404, detail="Item not found")
 
-
+# UPDATED: Returns only list of IDs
 @app.post("/report")
 async def generate_report(request: ReportRequest):
     print(f"Generating report for IDs: {request.selectedIds}")
-
-    
-    # Filter the Mock Data to find items matching the requested IDs
-    report_items = [item for item in MOCK_DATA if item["id"] in request.selectedIds]
     
     return {
-        "reportTitle": "Selected Patents/Inventions Report",
-        "count": len(report_items),
-        "items": report_items
+        "reportTitle": "Report",
+        "count": len(request.selectedIds),
+        "ids": request.selectedIds
     }
