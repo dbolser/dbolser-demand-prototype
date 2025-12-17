@@ -1,7 +1,6 @@
 /* --- General Layout --- */
 body {
     margin: 0;
-    /* UPDATED FONT HERE */
     font-family: sans-serif;
     height: 100vh;
     display: flex;
@@ -9,72 +8,148 @@ body {
     background-color: #f4f4f9;
 }
 
-/* --- Top Header Styling --- */
+/* --- Top Header --- */
 #top-bar {
     flex: 0 0 60px; 
     background-color: #ffffff;
     border-bottom: 1px solid #ccc;
     display: flex;
     align-items: center; 
-    justify-content: space-between; /* Logo Left, Title Right */
+    justify-content: space-between; 
     padding: 0 20px; 
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     z-index: 10; 
 }
 
-.top-logo {
-    height: 40px; 
-    width: auto;
-}
-
+.top-logo { height: 40px; width: auto; }
 .app-title {
     font-size: 1.5rem;
     font-weight: bold;
     color: #333;
-    letter-spacing: 0.5px;
     text-align: right; 
 }
 
-/* --- Main Content Area --- */
+/* --- Main Content --- */
 #main-content {
     display: flex; 
     flex: 1; 
     overflow: hidden; 
 }
 
-/* --- Column Definitions --- */
 .column {
     padding: 20px;
     overflow-y: auto; 
     border-right: 1px solid #ccc;
 }
 
-/* Column 1: Input Area */
+/* --- Column 1: Inputs --- */
 #col-1 {
-    flex: 0 0 300px;
+    flex: 0 0 320px; 
     background-color: #ffffff;
 }
 
+/* Group Card Styling */
+.group-card {
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 15px;
+}
+
+.group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.group-title {
+    font-weight: bold;
+    color: #555;
+    font-size: 0.95rem;
+}
+
+.btn-add-text {
+    background: transparent;
+    border: 1px solid #aaa;
+    color: #555;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+}
+
+.input-wrapper {
+    margin-bottom: 8px;
+}
+
+textarea.search-term {
+    width: 100%;
+    height: 60px; 
+    padding: 8px;
+    box-sizing: border-box;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+/* --- UPDATED: Column 2: Results (Vertical Stack) --- */
 #col-2 {
     flex: 2;
     background-color: #fcfcfc;
+    /* We handle scrolling inside #results-wrapper now */
+    overflow: hidden; 
 }
 
+#results-wrapper {
+    display: flex;
+    flex-direction: column; /* CHANGED: Stack vertically */
+    gap: 20px;
+    height: 100%;
+    overflow-y: auto; /* Scroll vertically */
+    padding-right: 10px; /* Space for scrollbar */
+    padding-bottom: 20px;
+}
+
+/* Individual Table Card */
+.result-table-card {
+    width: 100%; /* CHANGED: Take full width */
+    box-sizing: border-box; /* Ensure padding doesn't break width */
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    /* Removed max-height so it shows all rows, or keep it if you want internal scroll */
+}
+
+.table-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 8px;
+}
+
+.table-scroll-area {
+    /* Optional: If tables are huge, allow internal scroll, otherwise let them expand */
+    overflow-x: auto; 
+}
+
+/* --- Column 3: Details --- */
 #col-3 {
     flex: 1;
     background-color: #ffffff;
     border-right: none;
 }
 
-/* --- Components --- */
-h2 { 
-    margin-top: 0; 
-    color: #333; 
-    font-size: 1.2rem; 
-    text-align: left;
-}
+/* --- Standard Components --- */
+h2 { margin-top: 0; color: #333; font-size: 1.2rem; }
 
-/* Buttons */
 .controls { margin-bottom: 20px; display: flex; gap: 10px; }
 
 button {
@@ -83,11 +158,11 @@ button {
     border: none;
     border-radius: 4px;
     font-weight: bold;
+    font-family: inherit;
     transition: background 0.2s;
-    font-family: inherit; /* Inherit sans-serif */
 }
 
-.btn-add { background-color: #28a745; color: white; }
+.btn-add { background-color: #28a745; color: white; } 
 .btn-add:hover { background-color: #218838; }
 
 .btn-search { background-color: #007bff; color: white; }
@@ -96,59 +171,24 @@ button {
 .btn-view {
     background-color: #6c757d;
     color: white;
-    font-size: 0.8rem;
-    padding: 5px 10px;
-}
-.btn-view:hover { background-color: #5a6268; }
-
-/* Input Groups */
-.input-group { 
-    margin-bottom: 15px; 
-    display: flex;
-    flex-direction: column;
-}
-
-.input-label {
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #444;
-    margin-bottom: 6px;
-    letter-spacing: 0.5px;
-    text-align: left;
-}
-
-textarea.search-term {
-    width: 100%;
-    height: 100px;
-    padding: 10px;
-    box-sizing: border-box;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    resize: vertical;
-    font-family: inherit; /* Inherit sans-serif */
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
+    font-size: 0.75rem;
+    padding: 4px 8px;
 }
 
 /* Table Styling */
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
-    background: white;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    font-size: 0.85rem;
 }
 
 th, td {
     text-align: left;
-    padding: 12px;
+    padding: 8px;
     border-bottom: 1px solid #ddd;
 }
+th { background-color: #f8f9fa; color: #555; }
 
-th { background-color: #eee; color: #555; }
-tr:hover { background-color: #f1f1f1; }
-
-/* Details Card */
 .detail-card {
     border: 1px solid #e0e0e0;
     padding: 20px;

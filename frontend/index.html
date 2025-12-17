@@ -11,47 +11,26 @@
 
     <header id="top-bar">
         <img src="logo-tm.svg" alt="Logo" class="top-logo">
-        <span class="app-title">demand beta v0</span>
+        <span class="app-title">deman beta</span>
     </header>
 
     <div id="main-content">
         
         <div id="col-1" class="column">
-            <h2>Research / Invention / Patent(s)</h2>
+            <h2>Research/Invention/Patents</h2>
             <div class="controls">
-                <button id="btn-add" class="btn-add">+ Add</button>
+                <button id="btn-add-group" class="btn-add">+ Add Group</button>
                 <button id="btn-search" class="btn-search">Search</button>
             </div>
-            <div id="input-container">
-                <div class="input-group">
-                    <label class="input-label">Summary 1</label>
-                    <textarea class="search-term" placeholder="Enter description details..."></textarea>
+            <div id="groups-container">
                 </div>
-            </div>
         </div>
 
         <div id="col-2" class="column">
             <h2>Results</h2>
-            <table id="results-table">
-                <thead>
-                    <tr>
-                        <th>Score</th>
-                        <th>Title</th>
-                        <th>Stage</th>
-                        <th>Funder</th>
-                        <th>Closing Date</th>
-                        <th>Contract Value</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody id="results-body">
-                    <tr>
-                        <td colspan="7" class="empty-state" style="text-align: center;">
-                            Add details and search to see results.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+            <div id="results-wrapper">
+                <p class="empty-state" id="empty-msg">Add a group and search to see results.</p>
+            </div>
         </div>
 
         <div id="col-3" class="column">
