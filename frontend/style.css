@@ -16,17 +16,15 @@ body {
 
 /* Column 1: Input Area */
 #col-1 {
-    flex: 0 0 300px;
+    flex: 0 0 300px; /* Slightly wider to accommodate larger text areas */
     background-color: #ffffff;
 }
 
-/* Column 2: Results Table */
 #col-2 {
-    flex: 1;
+    flex: 2;
     background-color: #fcfcfc;
 }
 
-/* Column 3: Details View */
 #col-3 {
     flex: 1;
     background-color: #ffffff;
@@ -36,7 +34,7 @@ body {
 /* --- Components --- */
 h2 { margin-top: 0; color: #333; font-size: 1.2rem; }
 
-/* Buttons & Inputs */
+/* Buttons */
 .controls { margin-bottom: 20px; display: flex; gap: 10px; }
 
 button {
@@ -62,13 +60,35 @@ button {
 }
 .btn-view:hover { background-color: #5a6268; }
 
-.input-group { margin-bottom: 10px; }
-input[type="text"] {
+/* Input Groups */
+.input-group { 
+    margin-bottom: 15px; 
+    display: flex;
+    flex-direction: column; /* Stack label and textarea vertically */
+}
+
+/* New Label Styling */
+.input-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #444;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Text Area Styling */
+textarea.search-term {
     width: 100%;
-    padding: 8px;
+    height: 100px; /* Increased height */
+    padding: 10px;
     box-sizing: border-box;
     border: 1px solid #ddd;
     border-radius: 4px;
+    resize: vertical; /* Allows user to resize vertically if needed */
+    font-family: inherit;
+    white-space: pre-wrap; /* Ensures text wraps correctly */
+    overflow-wrap: break-word;
 }
 
 /* Table Styling */
@@ -98,5 +118,4 @@ tr:hover { background-color: #f1f1f1; }
 }
 .detail-row { margin-bottom: 10px; }
 .detail-label { font-weight: bold; color: #555; display: block; }
-
 .empty-state { color: #888; font-style: italic; }

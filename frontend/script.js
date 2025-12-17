@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-add').addEventListener('click', addNewInput);
     document.getElementById('btn-search').addEventListener('click', performSearch);
 
-    // Event Delegation for table view buttons
     document.getElementById('results-body').addEventListener('click', function(e) {
         if (e.target && e.target.classList.contains('btn-view')) {
             const id = e.target.getAttribute('data-id');
@@ -19,34 +18,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function addNewInput() {
     const container = document.getElementById('input-container');
+    
+    // Count existing groups to determine the number for the label
+    const currentCount = container.querySelectorAll('.input-group').length + 1;
+
     const div = document.createElement('div');
     div.className = 'input-group';
     
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.className = 'search-term';
-    input.placeholder = 'Enter keyword...';
+    // Create Label
+    const label = document.createElement('label');
+    label.className = 'input-label';
+    label.textContent = `Invention/Patent ${currentCount}`;
     
-    div.appendChild(input);
+    // Create Text Area (instead of Input)
+    const textarea = document.createElement('textarea');
+    textarea.className = 'search-term';
+    textarea.placeholder = 'Enter description details...';
+    
+    div.appendChild(label);
+    div.appendChild(textarea);
     container.appendChild(div);
 }
 
 async function performSearch() {
-    // 1. Collect inputs
-    const inputs = document.querySelectorAll('.search-term');
+    // Select textarea elements specifically
+    const inputs = document.querySelectorAll('textarea.search-term');
     const terms = Array.from(inputs).map(input => input.value).filter(val => val.trim() !== "");
 
     if(terms.length === 0) {
-        alert("Please enter at least one search term.");
+        alert("Please enter at least one description.");
         return;
     }
 
-    // 2. Show loading state
     const tbody = document.getElementById('results-body');
     tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Loading data from server...</td></tr>`;
 
     try {
-        // 3. Send POST request to FastAPI
         const response = await fetch(`${API_BASE_URL}/search`, {
             method: 'POST',
             headers: {
@@ -97,7 +104,6 @@ async function fetchDetails(id) {
     container.innerHTML = '<p class="empty-state">Loading details...</p>';
 
     try {
-        // 1. Send GET request to FastAPI
         const response = await fetch(`${API_BASE_URL}/details/${id}`);
 
         if (!response.ok) {
