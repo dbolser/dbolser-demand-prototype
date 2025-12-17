@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-Column Search Application</title>
+    <style>
+        /* --- General Layout --- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            background-color: #f4f4f9;
+        }
+
+        /* --- Column Definitions --- */
+        .column {
+            padding: 20px;
+            overflow-y: auto; /* Allows scrolling within columns */
+            border-right: 1px solid #ccc;
+        }
+
+        /* Column 1: Input Area */
+        #col-1 {
+            flex: 0 0 250px; /* Fixed width of 250px */
+            background-color: #ffffff;
+        }
+
+        /* Column 2: Results Table */
+        #col-2 {
+            flex: 2; /* Takes up 2x space */
+            background-color: #fcfcfc;
+        }
+
+        /* Column 3: Details View */
+        #col-3 {
+            flex: 1; /* Takes up 1x space */
+            background-color: #ffffff;
+            border-right: none;
+        }
+
+        /* --- Components --- */
+        h2 { margin-top: 0; color: #333; font-size: 1.2rem; }
+
+        /* Buttons & Inputs */
+        .controls { margin-bottom: 20px; display: flex; gap: 10px; }
+        
+        button {
+            padding: 8px 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn-add { background-color: #28a745; color: white; }
+        .btn-add:hover { background-color: #218838; }
+
+        .btn-search { background-color: #007bff; color: white; }
+        .btn-search:hover { background-color: #0069d9; }
+
+        .btn-view {
+            background-color: #6c757d;
+            color: white;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+
+        .input-group { margin-bottom: 10px; }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th { background-color: #eee; color: #555; }
+        tr:hover { background-color: #f1f1f1; }
+
+        /* Details Card */
+        .detail-card {
+            border: 1px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .detail-row { margin-bottom: 10px; }
+        .detail-label { font-weight: bold; color: #555; display: block; }
+        
+        .empty-state { color: #888; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div id="col-1" class="column">
+        <h2>Search Parameters</h2>
+        <div class="controls">
+            <button class="btn-add" onclick="addNewInput()">+ Add</button>
+            <button class="btn-search" onclick="performSearch()">Search</button>
+        </div>
+        <div id="input-container">
+            <div class="input-group"><input type="text" class="search-term" placeholder="Enter keyword..."></div>
+        </div>
+    </div>
+
+    <div id="col-2" class="column">
+        <h2>Results</h2>
+        <table id="results-table">
+            <thead>
+                <tr>
+                    <th>Score</th>
+                    <th>Title</th>
+                    <th>Closing Date</th>
+                    <th>Contract Value</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="results-body">
+                <tr>
+                    <td colspan="5" class="empty-state" style="text-align: center;">Add keywords and search to see results.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="col-3" class="column">
+        <h2>Details View</h2>
+        <div id="details-container">
+            <p class="empty-state">Select "View Details" on a row to see full information here.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. State Management ---
+        // We store the fetched data here so we can look it up later for the Details view
+        let currentData = [];
+
+        // --- 2. Helper: Mock Backend API ---
+        // Simulates an API call that accepts a list of strings and returns JSON data
+        function mockApiCall(searchTerms) {
+            return new Promise((resolve) => {
+                console.log("Sending to API:", searchTerms);
+                
+                // Simulate network delay
+                setTimeout(() => {
+                    // Generate some dummy data based on the count of inputs or random
+                    const mockResponse = [
+                        { id: 101, score: "98%", title: "Software License Renewal", closingDate: "2023-12-01", value: "$120,000", description: "Renewal of enterprise wide software licenses for the fiscal year 2024.", department: "IT", owner: "John Doe" },
+                        { id: 102, score: "85%", title: "Office Furniture Supply", closingDate: "2023-11-15", value: "$45,000", description: "Supply and delivery of ergonomic chairs and adjustable desks.", department: "Facilities", owner: "Jane Smith" },
+                        { id: 103, score: "72%", title: "Security Services", closingDate: "2024-01-20", value: "$200,000", description: "24/7 onsite security personnel for HQ and remote offices.", department: "Operations", owner: "Mike Ross" },
+                        { id: 104, score: "60%", title: "Catering Contract", closingDate: "2023-10-30", value: "$15,000", description: "Daily catering services for the staff cafeteria.", department: "HR", owner: "Rachel Green" }
+                    ];
+                    resolve(mockResponse);
+                }, 600); // 600ms delay
+            });
+        }
+
+        // --- 3. Section 1 Logic: Input Handling ---
+        
+        function addNewInput() {
+            const container = document.getElementById('input-container');
+            const div = document.createElement('div');
+            div.className = 'input-group';
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'search-term';
+            input.placeholder = 'Enter keyword...';
+            
+            div.appendChild(input);
+            container.appendChild(div);
+        }
+
+        async function performSearch() {
+            // 1. Gather all text from inputs
+            const inputs = document.querySelectorAll('.search-term');
+            const terms = Array.from(inputs).map(input => input.value).filter(val => val.trim() !== "");
+
+            if(terms.length === 0) {
+                alert("Please enter at least one search term.");
+                return;
+            }
+
+            // 2. Update UI to show loading
+            const tbody = document.getElementById('results-body');
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Loading data...</td></tr>`;
+
+            // 3. Call Dummy API
+            currentData = await mockApiCall(terms);
+
+            // 4. Render Table
+            renderTable(currentData);
+        }
+
+        // --- 4. Section 2 Logic: Table Rendering ---
+
+        function renderTable(data) {
+            const tbody = document.getElementById('results-body');
+            tbody.innerHTML = ''; // Clear loading message
+
+            data.forEach(item => {
+                const tr = document.createElement('tr');
+
+                // Create columns based on requirements
+                tr.innerHTML = `
+                    <td>${item.score}</td>
+                    <td><strong>${item.title}</strong></td>
+                    <td>${item.closingDate}</td>
+                    <td>${item.value}</td>
+                    <td>
+                        <button class="btn-view" onclick="viewDetails(${item.id})">View Details</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- 5. Section 3 Logic: Details View ---
+
+        function viewDetails(id) {
+            // Find the specific item from our local state using the ID
+            const item = currentData.find(d => d.id === id);
+            const container = document.getElementById('details-container');
+
+            if (!item) return;
+
+            // Render all details
+            container.innerHTML = `
+                <div class="detail-card">
+                    <h3>${item.title}</h3>
+                    <hr>
+                    <div class="detail-row">
+                        <span class="detail-label">Project ID:</span>
+                        <span>${item.id}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Match Score:</span>
+                        <span style="color: green; font-weight:bold;">${item.score}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Contract Value:</span>
+                        <span>${item.value}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Closing Date:</span>
+                        <span>${item.closingDate}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Department:</span>
+                        <span>${item.department}</span>
+                    </div>
+                     <div class="detail-row">
+                        <span class="detail-label">Owner:</span>
+                        <span>${item.owner}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Full Description:</span>
+                        <p>${item.description}</p>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
