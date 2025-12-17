@@ -3,53 +3,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3-Column Search Application</title>
+    <title>Deman Beta</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
 
-    <div id="col-1" class="column">
-        <h2>Research/Invention/Patents</h2>
-        <div class="controls">
-            <button id="btn-add" class="btn-add">+ Add</button>
-            <button id="btn-search" class="btn-search">Search</button>
+    <header id="top-bar">
+        <div class="logo-container">
+            <img src="logo-tm.svg" alt="Logo" class="top-logo">
+            <span class="app-title">demand prototype</span>
         </div>
-        <div id="input-container">
-            <div class="input-group">
-                <label class="input-label">Invention/Patent 1</label>
-                <textarea class="search-term" placeholder="Enter description details..."></textarea>
+    </header>
+
+    <div id="main-content">
+        
+        <div id="col-1" class="column">
+            <h2>Research/Invention/Patents</h2>
+            <div class="controls">
+                <button id="btn-add" class="btn-add">+ Add</button>
+                <button id="btn-search" class="btn-search">Search</button>
+            </div>
+            <div id="input-container">
+                <div class="input-group">
+                    <label class="input-label">Invention/Patent 1</label>
+                    <textarea class="search-term" placeholder="Enter description details..."></textarea>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div id="col-2" class="column">
-        <h2>Results</h2>
-        <table id="results-table">
-            <thead>
-                <tr>
-                    <th>Score</th>
-                    <th>Title</th>
-                    <th>Closing Date</th>
-                    <th>Contract Value</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody id="results-body">
-                <tr>
-                    <td colspan="5" class="empty-state" style="text-align: center;">
-                        Add details and search to see results.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <div id="col-3" class="column">
-        <h2>Details View</h2>
-        <div id="details-container">
-            <p class="empty-state">Select "View Details" on a row to see full information here.</p>
+        <div id="col-2" class="column">
+            <h2>Results</h2>
+            <table id="results-table">
+                <thead>
+                    <tr>
+                        <th>Score</th>
+                        <th>Title</th>
+                        <th>Closing Date</th>
+                        <th>Contract Value</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body">
+                    <tr>
+                        <td colspan="5" class="empty-state" style="text-align: center;">
+                            Add details and search to see results.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
+
+        <div id="col-3" class="column">
+            <h2>Details View</h2>
+            <div id="details-container">
+                <p class="empty-state">Select "View Details" on a row to see full information here.</p>
+            </div>
+        </div>
+
     </div>
 
 </body>

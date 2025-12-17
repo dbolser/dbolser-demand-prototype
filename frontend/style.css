@@ -4,19 +4,58 @@ body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     height: 100vh;
     display: flex;
+    flex-direction: column; /* Stack Header on top of Main Content */
     background-color: #f4f4f9;
+}
+
+/* --- NEW: Top Header Styling --- */
+#top-bar {
+    flex: 0 0 60px; /* Fixed height for header */
+    background-color: #ffffff;
+    border-bottom: 1px solid #ccc;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    z-index: 10; /* Ensure shadow sits on top of columns */
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.top-logo {
+    height: 40px; /* Adjust based on your SVG aspect ratio */
+    width: auto;
+}
+
+.app-title {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #333;
+    letter-spacing: 0.5px;
+    text-align: right;
+}
+
+/* --- Main Content Area --- */
+#main-content {
+    display: flex; /* Row layout for the 3 columns */
+    flex: 1; /* Take up remaining height */
+    overflow: hidden; /* Prevent body scroll, let columns scroll individually */
 }
 
 /* --- Column Definitions --- */
 .column {
     padding: 20px;
-    overflow-y: auto;
+    overflow-y: auto; /* Allows independent scrolling */
     border-right: 1px solid #ccc;
 }
 
 /* Column 1: Input Area */
 #col-1 {
-    flex: 0 0 300px; /* Slightly wider to accommodate larger text areas */
+    flex: 0 0 300px;
     background-color: #ffffff;
 }
 
@@ -64,10 +103,9 @@ button {
 .input-group { 
     margin-bottom: 15px; 
     display: flex;
-    flex-direction: column; /* Stack label and textarea vertically */
+    flex-direction: column;
 }
 
-/* New Label Styling */
 .input-label {
     font-size: 0.9rem;
     font-weight: bold;
@@ -77,17 +115,16 @@ button {
     letter-spacing: 0.5px;
 }
 
-/* Text Area Styling */
 textarea.search-term {
     width: 100%;
-    height: 100px; /* Increased height */
+    height: 100px;
     padding: 10px;
     box-sizing: border-box;
     border: 1px solid #ddd;
     border-radius: 4px;
-    resize: vertical; /* Allows user to resize vertically if needed */
+    resize: vertical;
     font-family: inherit;
-    white-space: pre-wrap; /* Ensures text wraps correctly */
+    white-space: pre-wrap;
     overflow-wrap: break-word;
 }
 
