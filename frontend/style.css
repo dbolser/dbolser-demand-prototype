@@ -1,24 +1,22 @@
 /* --- General Layout --- */
 body {
     margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    /* UPDATED FONT HERE */
+    font-family: sans-serif;
     height: 100vh;
     display: flex;
     flex-direction: column; 
     background-color: #f4f4f9;
 }
 
-/* --- UPDATED: Top Header Styling --- */
+/* --- Top Header Styling --- */
 #top-bar {
     flex: 0 0 60px; 
     background-color: #ffffff;
     border-bottom: 1px solid #ccc;
     display: flex;
     align-items: center; 
-    
-    /* THE KEY CHANGE: Pushes first item left, last item right */
-    justify-content: space-between; 
-    
+    justify-content: space-between; /* Logo Left, Title Right */
     padding: 0 20px; 
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
     z-index: 10; 
@@ -31,9 +29,10 @@ body {
 
 .app-title {
     font-size: 1.5rem;
+    font-weight: bold;
     color: #333;
     letter-spacing: 0.5px;
-    text-align: right; /* Text aligns to the right */
+    text-align: right; 
 }
 
 /* --- Main Content Area --- */
@@ -85,6 +84,7 @@ button {
     border-radius: 4px;
     font-weight: bold;
     transition: background 0.2s;
+    font-family: inherit; /* Inherit sans-serif */
 }
 
 .btn-add { background-color: #28a745; color: white; }
@@ -113,7 +113,6 @@ button {
     font-weight: bold;
     color: #444;
     margin-bottom: 6px;
-    text-transform: uppercase;
     letter-spacing: 0.5px;
     text-align: left;
 }
@@ -126,7 +125,7 @@ textarea.search-term {
     border: 1px solid #ddd;
     border-radius: 4px;
     resize: vertical;
-    font-family: inherit;
+    font-family: inherit; /* Inherit sans-serif */
     white-space: pre-wrap;
     overflow-wrap: break-word;
 }
