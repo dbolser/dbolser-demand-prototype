@@ -4,12 +4,10 @@ let groupCounter = 0;
 
 // --- 2. Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
-    addGroup(); // Add initial group
+    addGroup();
 
     document.getElementById('btn-add-group').addEventListener('click', addGroup);
     document.getElementById('btn-search').addEventListener('click', performSearch);
-    
-    // NEW: Report Generation Listener
     document.getElementById('btn-report').addEventListener('click', generateReport);
 
     document.getElementById('results-wrapper').addEventListener('click', function(e) {
@@ -20,12 +18,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-// --- 3. UI Logic: Groups ---
-
+// --- 3. UI Logic: Groups (Unchanged) ---
 function addGroup() {
     groupCounter++;
     const container = document.getElementById('groups-container');
-    
     const groupCard = document.createElement('div');
     groupCard.className = 'group-card';
     groupCard.setAttribute('data-group-id', `group-${groupCounter}`);
@@ -39,7 +35,7 @@ function addGroup() {
     
     const inputsContainer = document.createElement('div');
     inputsContainer.className = 'group-inputs';
-    inputsContainer.appendChild(createInputDiv()); // Add first input
+    inputsContainer.appendChild(createInputDiv());
 
     groupCard.appendChild(header);
     groupCard.appendChild(inputsContainer);
@@ -55,17 +51,14 @@ function addInputToGroup(btn) {
 function createInputDiv() {
     const div = document.createElement('div');
     div.className = 'input-wrapper';
-    
     const textarea = document.createElement('textarea');
     textarea.className = 'search-term';
     textarea.placeholder = 'Enter description...';
-    
     div.appendChild(textarea);
     return div;
 }
 
-// --- 4. Search Logic ---
-
+// --- 4. Search Logic (Unchanged) ---
 async function performSearch() {
     const groupCards = document.querySelectorAll('.group-card');
     const payload = [];
@@ -74,10 +67,7 @@ async function performSearch() {
         const groupId = card.getAttribute('data-group-id');
         const inputs = card.querySelectorAll('textarea.search-term');
         const terms = Array.from(inputs).map(i => i.value).filter(v => v.trim() !== "");
-        
-        if (terms.length > 0) {
-            payload.push({ groupId: groupId, terms: terms });
-        }
+        if (terms.length > 0) payload.push({ groupId: groupId, terms: terms });
     });
 
     if(payload.length === 0) {
@@ -94,20 +84,16 @@ async function performSearch() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ groups: payload })
         });
-
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
-
         const data = await response.json();
         renderResultTables(data);
-
     } catch (error) {
         console.error("Search failed:", error);
         wrapper.innerHTML = `<p style="color:red;">Error connecting to server.</p>`;
     }
 }
 
-// --- 5. Rendering Logic ---
-
+// --- 5. Rendering Tables (Unchanged) ---
 function renderResultTables(groupsData) {
     const wrapper = document.getElementById('results-wrapper');
     wrapper.innerHTML = ''; 
@@ -148,11 +134,9 @@ function renderResultTables(groupsData) {
                                 <td><strong>${item.title}</strong></td>
                                 <td>${item.stage}</td>
                                 <td>${item.funder}</td>
-                                <td>
-                                    <button class="btn-view" data-id="${item.id}">View</button>
-                                </td>
+                                <td><button class="btn-view" data-id="${item.id}">View</button></td>
                                 <td style="text-align:center;">
-                                    <input type="checkbox" class="report-check" value="${item.id}" title="Include in report">
+                                    <input type="checkbox" class="report-check" value="${item.id}">
                                 </td>
                             </tr>
                         `).join('')}
@@ -160,32 +144,81 @@ function renderResultTables(groupsData) {
                 </table>
             </div>
         `;
-
         card.innerHTML = html;
         wrapper.appendChild(card);
     });
 }
 
-// --- 6. Report Generation Logic ---
+// --- 6. UPDATED: Report Generation Logic ---
 
-function generateReport() {
-    // Find all checked boxes
+async function generateReport() {
+    // 1. Find all checked boxes
     const checkedBoxes = document.querySelectorAll('.report-check:checked');
+
     
     if (checkedBoxes.length === 0) {
         alert("No items selected. Please check the 'Include' box for items you want in the report.");
         return;
     }
 
-    // Gather IDs
-    const selectedIds = Array.from(checkedBoxes).map(box => box.value);
+    // 2. Gather IDs and convert to Integers
+    const selectedIds = Array.from(checkedBoxes).map(box => parseInt(box.value));
     
-    // In a real app, you would send this list to the backend to generate a PDF/CSV
-    console.log("Generating report for IDs:", selectedIds);
-    alert(`Report generated for ${selectedIds.length} items!\n\nIDs: ${selectedIds.join(", ")}`);
+    // 3. Update Details View to show Loading
+    const detailsContainer = document.getElementById('details-container');
+    detailsContainer.innerHTML = '<p class="empty-state">Generating report...</p>';
+
+    try {
+        // 4. Send IDs to Backend
+        const response = await fetch(`${API_BASE_URL}/report`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ selectedIds: selectedIds })
+        });
+
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
+
+        const reportData = await response.json();
+        
+        // 5. Render Report in Column 3
+        renderReportView(reportData);
+
+    } catch (error) {
+        console.error("Report generation failed:", error);
+        detailsContainer.innerHTML = `<p style="color:red;">Error generating report.</p>`;
+    }
 }
 
-// --- 7. Details Logic ---
+function renderReportView(data) {
+    const container = document.getElementById('details-container');
+    
+    let html = `
+        <div style="padding-bottom: 20px; border-bottom: 2px solid #eee; margin-bottom: 20px;">
+            <h2 style="color: #17a2b8; margin-bottom:5px;">${data.reportTitle}</h2>
+            <p><strong>Total Items:</strong> ${data.count}</p>
+        </div>
+    `;
+
+    // Loop through report items and stack them
+    data.items.forEach(item => {
+        html += `
+            <div class="report-item-card">
+                <h4 style="margin:0 0 10px 0; color:#333;">${item.title}</h4>
+                <div class="detail-row"><span class="detail-label">ID:</span> <span>${item.id}</span></div>
+                <div class="detail-row"><span class="detail-label">Score:</span> <span>${item.score}</span></div>
+                <div class="detail-row"><span class="detail-label">Value:</span> <span>${item.value}</span></div>
+                <div class="detail-row"><span class="detail-label">Funder:</span> <span>${item.funder}</span></div>
+                <div style="margin-top:10px; font-size:0.9rem; color:#666;">
+                   ${item.description}
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+// --- 7. Single Item Details Logic (Unchanged) ---
 
 async function fetchDetails(id) {
     const container = document.getElementById('details-container');
