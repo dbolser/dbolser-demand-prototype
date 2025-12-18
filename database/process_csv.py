@@ -47,18 +47,30 @@ USA_GRANTS_FUNCION_MAP = {
     'link':link_from_id
 }
 
-
-CSV_LIST = [USA_GRANTS_OPEN]
-MAPPING_LIST = [USA_GRANTS_MAP]
-FUNCTION_LIST = [USA_GRANTS_FUNCION_MAP]
-
-HTML_PROCESSED_COL = ['description']
-
 # SBIR_AWARDS_ALL
 
+SBIR_AWARDS_ALL_CSV = 'data/usa_sbir_awards.csv'
 
+USA_SBIR_AWARDS_MAP = {
+        'Award Title': 'title',
+        'Contract End Date':'closingDate',
+        'Agency':'funder',
+        'Phase':'stage',
+        'Award Amount':'value',
+        'Abstract':'description',
+        'PI Name':'contact',
+        'PI Email':'email',
+        'PI Phone':'phone',
+        'Company Website':'link'
+    }
 
+USA_SBIR_FUNCTION_MAP = {}
 
+# Create datasets to map
+
+CSV_LIST = [SBIR_AWARDS_ALL_CSV]
+MAPPING_LIST = [USA_SBIR_AWARDS_MAP]
+FUNCTION_LIST = [USA_SBIR_FUNCTION_MAP]
 
 # Functions
 
@@ -72,6 +84,8 @@ def sample_data(file_path):
     with open(file_path, 'r') as file:
         reader = csv.reader(file)
         headers = next(reader)
+        rows = next(reader)
+        rows = next(reader)
         rows = next(reader)
 
         
@@ -134,9 +148,6 @@ def map_and_append_csv_robust(input_file,
                         else:
                             mapped_row[new_col] = row.get(old_col, "")
 
-    
-
-
                     writer.writerow(mapped_row)
                     
         print(f"Successfully appended data to {output_file}")
@@ -162,8 +173,8 @@ def process_all():
 if __name__ == "__main__":
 
 
-    sample_data(USA_GRANTS_OPEN)
+    sample_data(OUTPUT_CSV)
+   
     #process_all()
-    ##sample_data('./records/demand.csv')
-
+   
 
