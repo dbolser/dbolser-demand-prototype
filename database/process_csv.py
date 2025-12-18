@@ -1,9 +1,12 @@
 import csv
 import os
+from util import extract_plain_text,link_from_id
 
 #Data_to_map
 
 OUTPUT_CSV = './records/demand.csv'
+ 
+# SAM_GOV
 
 USA_CONTRACTS_CSV = './data/usa_contracts_sam_gov.csv'
 USA_CONTRACT_MAP = {
@@ -19,8 +22,43 @@ USA_CONTRACT_MAP = {
         'Link':'link'
     }
 
-CSV_LIST = [USA_CONTRACTS_CSV]
-MAPPING_LIST = [USA_CONTRACT_MAP]
+USA_CONTRACTS_FUNCTION_MAP = {}
+
+
+# GRANTS_GOV
+
+USA_GRANTS_OPEN = './data/usa_grants_grants_gov.csv'
+
+USA_GRANTS_MAP = {
+        'opportunity_title': 'title',
+        'close_date':'closingDate',
+        'agency_name':'funder',
+        'opportunity_status':'stage',
+        'award_ceiling':'value',
+        'summary_description':'description',
+        'agency_contact_description':'contact',
+        'agency_email_address':'email',
+        'agency_contact_description':'phone',
+        'opportunity_id':'link'
+    }
+
+USA_GRANTS_FUNCION_MAP = {
+    'description':extract_plain_text,
+    'link':link_from_id
+}
+
+
+CSV_LIST = [USA_GRANTS_OPEN]
+MAPPING_LIST = [USA_GRANTS_MAP]
+FUNCTION_LIST = [USA_GRANTS_FUNCION_MAP]
+
+HTML_PROCESSED_COL = ['description']
+
+# SBIR_AWARDS_ALL
+
+
+
+
 
 # Functions
 
@@ -35,9 +73,7 @@ def sample_data(file_path):
         reader = csv.reader(file)
         headers = next(reader)
         rows = next(reader)
-        rows = next(reader)
-        rows = next(reader)
-        rows = next(reader)
+
         
         for h,r in zip(headers,rows):
             print(h, ' : ',r )
@@ -62,10 +98,13 @@ def get_valid_encoding(file_path):
             
     return None
 
-def map_and_append_csv_robust(input_file, output_file, column_mapping):
+def map_and_append_csv_robust(input_file, 
+                              output_file, 
+                              column_mapping,
+                              function_map):
    
     detected_encoding = get_valid_encoding(input_file)
-    
+
     if not detected_encoding:
         print("Error: Failed to decode file with utf-8, cp1252, or latin1.")
         return
@@ -88,7 +127,16 @@ def map_and_append_csv_robust(input_file, output_file, column_mapping):
                 for row in reader:
                     mapped_row = {}
                     for old_col, new_col in column_mapping.items():
-                        mapped_row[new_col] = row.get(old_col, "")
+
+
+                        if new_col in list(function_map.keys()):
+                            mapped_row[new_col] = function_map[new_col](row.get(old_col, ""))
+                        else:
+                            mapped_row[new_col] = row.get(old_col, "")
+
+    
+
+
                     writer.writerow(mapped_row)
                     
         print(f"Successfully appended data to {output_file}")
@@ -99,10 +147,14 @@ def map_and_append_csv_robust(input_file, output_file, column_mapping):
 
 def process_all():
 
-    for csvfile,mapping in zip (CSV_LIST,MAPPING_LIST):
+    for csvfile,mapping,fmapping in zip (CSV_LIST,
+                                         MAPPING_LIST,
+                                         FUNCTION_LIST):
     
-        map_and_append_csv_robust(csvfile, OUTPUT_CSV, mapping)
-
+        map_and_append_csv_robust(csvfile, 
+                                  OUTPUT_CSV, 
+                                  mapping,
+                                  fmapping)
 
     return
 
@@ -110,8 +162,8 @@ def process_all():
 if __name__ == "__main__":
 
 
-    #sample_data('./data/usa_contracts_sam_gov.csv')
-    process_all()
-    #sample_data('./records/demand.csv')
+    sample_data(USA_GRANTS_OPEN)
+    #process_all()
+    ##sample_data('./records/demand.csv')
 
 
