@@ -27,7 +27,7 @@ USA_CONTRACTS_FUNCTION_MAP = {}
 
 # GRANTS_GOV
 
-USA_GRANTS_OPEN = './data/usa_grants_grants_gov.csv'
+USA_GRANTS = './data/usa_grants_grants_gov.csv'
 
 USA_GRANTS_MAP = {
         'opportunity_title': 'title',
@@ -68,9 +68,15 @@ USA_SBIR_FUNCTION_MAP = {}
 
 # Create datasets to map
 
-CSV_LIST = [SBIR_AWARDS_ALL_CSV]
-MAPPING_LIST = [USA_SBIR_AWARDS_MAP]
-FUNCTION_LIST = [USA_SBIR_FUNCTION_MAP]
+CSV_LIST = [USA_CONTRACTS_CSV,
+            USA_GRANTS,
+            SBIR_AWARDS_ALL_CSV]
+MAPPING_LIST = [USA_CONTRACT_MAP,
+                USA_GRANTS_MAP,
+                USA_SBIR_AWARDS_MAP]
+FUNCTION_LIST = [USA_CONTRACTS_FUNCTION_MAP,
+                 USA_GRANTS_FUNCION_MAP,
+                 USA_SBIR_FUNCTION_MAP]
 
 # Functions
 
@@ -169,12 +175,18 @@ def process_all():
 
     return
 
+def process(dataset):
+
+    map_and_append_csv_robust(CSV_LIST[dataset], 
+                                OUTPUT_CSV, 
+                                MAPPING_LIST[dataset],
+                                FUNCTION_LIST[dataset])
+
+    return
+
 
 if __name__ == "__main__":
 
-
-    sample_data(OUTPUT_CSV)
    
-    #process_all()
-   
+    process(0)
 
