@@ -1,16 +1,44 @@
 import csv
 import os
 
+#Data_to_map
+
+OUTPUT_CSV = './records/demand.csv'
+
+USA_CONTRACTS_CSV = './data/usa_contracts_sam_gov.csv'
+USA_CONTRACT_MAP = {
+        'Title': 'title',
+        'ResponseDeadLine':'closingDate',
+        'Department/Ind.Agency':'funder',
+        'Type':'stage',
+        'Award$':'value',
+        'Description':'description',
+        'PrimaryContactFullname':'contact',
+        'PrimaryContactEmail':'email',
+        'PrimaryContactPhone':'phone',
+        'Link':'link'
+    }
+
+CSV_LIST = [USA_CONTRACTS_CSV]
+MAPPING_LIST = [USA_CONTRACT_MAP]
+
+# Functions
+
 def sample_data(file_path):
+    """
+    Helper function to inspect file
+    """
 
     print(file_path)
 
     with open(file_path, 'r') as file:
         reader = csv.reader(file)
-        # next() grabs the first row (the header) and advances the iterator
         headers = next(reader)
         rows = next(reader)
-
+        rows = next(reader)
+        rows = next(reader)
+        rows = next(reader)
+        
         for h,r in zip(headers,rows):
             print(h, ' : ',r )
             print()
@@ -26,7 +54,7 @@ def get_valid_encoding(file_path):
     for enc in encodings:
         try:
             with open(file_path, mode='r', encoding=enc) as f:
-                # Read the whole file (or a chunk) to force a decode error if one exists
+
                 f.read() 
             return enc
         except UnicodeDecodeError:
@@ -35,7 +63,7 @@ def get_valid_encoding(file_path):
     return None
 
 def map_and_append_csv_robust(input_file, output_file, column_mapping):
-    # 1. Determine the correct encoding
+   
     detected_encoding = get_valid_encoding(input_file)
     
     if not detected_encoding:
@@ -48,11 +76,9 @@ def map_and_append_csv_robust(input_file, output_file, column_mapping):
     try:
         file_exists = os.path.isfile(output_file)
         
-        # Read with the detected encoding
         with open(input_file, mode='r', newline='', encoding=detected_encoding) as infile:
             reader = csv.DictReader(infile)
             
-            # Write with standard utf-8 (best practice for new files)
             with open(output_file, mode='a', newline='', encoding='utf-8') as outfile:
                 writer = csv.DictWriter(outfile, fieldnames=new_headers)
                 
@@ -73,13 +99,9 @@ def map_and_append_csv_robust(input_file, output_file, column_mapping):
 
 def process_all():
 
-    mapping = {
-        'Title': 'title',
-        'Link': 'link'
-    }
+    for csvfile,mapping in zip (CSV_LIST,MAPPING_LIST):
     
-    map_and_append_csv_robust('./data/usa_contracts_sam_gov.csv', './records/demand.csv', mapping)
-
+        map_and_append_csv_robust(csvfile, OUTPUT_CSV, mapping)
 
 
     return
@@ -88,6 +110,8 @@ def process_all():
 if __name__ == "__main__":
 
 
-    sample_data('./data/usa_contracts_sam_gov.csv')
+    #sample_data('./data/usa_contracts_sam_gov.csv')
+    process_all()
+    #sample_data('./records/demand.csv')
 
 
