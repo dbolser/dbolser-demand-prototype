@@ -208,4 +208,7 @@ __marimo__/
 
 # AB
 *.DS_Store
+/data/
+/records/
+*.out
 
