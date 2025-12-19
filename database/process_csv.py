@@ -189,11 +189,9 @@ def create_titan_v1_jsonl(input_csv, output_jsonl, id_column, text_columns, sepa
     success_count = 0
     
     try:
-        # Detect encoding (simple version) or default to utf-8-sig to handle BOM
         with open(input_csv, mode='r', encoding='utf-8-sig') as infile:
             reader = csv.DictReader(infile)
             
-            # Verify columns exist
             all_headers = reader.fieldnames
             missing_cols = [col for col in text_columns + [id_column] if col not in all_headers]
             
@@ -205,28 +203,23 @@ def create_titan_v1_jsonl(input_csv, output_jsonl, id_column, text_columns, sepa
                 print(f"Processing {input_csv}...")
                 
                 for row in reader:
-                    # 1. Get Record ID
                     record_id = row.get(id_column, "").strip()
                     
-                    # Skip rows where ID is missing
+                
                     if not record_id:
                         continue
 
-                    # 2. Combine Text Columns
-                    # We grab the content of each column in the list, stripping whitespace
                     combined_text_parts = [row.get(col, "").strip() for col in text_columns]
                     
-                    # Filter out empty strings to avoid double spaces (e.g., "Title  Description")
+        
                     clean_parts = [text for text in combined_text_parts if text]
                     
                     final_input_text = separator.join(clean_parts)
                     
-                    # Skip if the resulting text is empty
+    
                     if not final_input_text:
                         continue
 
-                    # 3. Construct Titan v1 Payload
-                    # Titan v1 expects: {"inputText": "..."}
                     json_record = {
                         "recordId": record_id,
                         "modelInput": {
@@ -234,7 +227,6 @@ def create_titan_v1_jsonl(input_csv, output_jsonl, id_column, text_columns, sepa
                         }
                     }
 
-                    # 4. Write to JSONL
                     outfile.write(json.dumps(json_record) + "\n")
                     success_count += 1
 
