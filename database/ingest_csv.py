@@ -7,15 +7,13 @@ import uuid
 from util import extract_plain_text,link_from_id
 
 #Data_to_map
-
 OUTPUT_CSV = './records/demand.csv'
-OUTPUT_JSON = './records/demand.json'
  
 # SAM_GOV
 
 USA_CONTRACTS_CSV = './data/usa_contracts_sam_gov.csv'
 USA_CONTRACT_MAP = {
-        '':'recordId',
+        '':'id',
         'Title': 'title',
         'ResponseDeadLine':'closingDate',
         'Department/Ind.Agency':'funder',
@@ -30,13 +28,12 @@ USA_CONTRACT_MAP = {
 
 USA_CONTRACTS_FUNCTION_MAP = {}
 
-
 # GRANTS_GOV
 
 USA_GRANTS = './data/usa_grants_grants_gov_open.csv'
 
 USA_GRANTS_MAP = {
-        '':'recordId',
+        '':'id',
         'opportunity_title': 'title',
         'close_date':'closingDate',
         'agency_name':'funder',
@@ -59,7 +56,7 @@ USA_GRANTS_FUNCION_MAP = {
 SBIR_AWARDS_ALL_CSV = 'data/usa_sbir_awards.csv'
 
 USA_SBIR_AWARDS_MAP = {
-        '':'recordId',
+        '':'id',
         'Award Title': 'title',
         'Contract End Date':'closingDate',
         'Agency':'funder',
@@ -102,7 +99,6 @@ def sample_data(file_path):
         rows = next(reader)
         rows = next(reader)
 
-        
         for h,r in zip(headers,rows):
             print(h, ' : ',r )
             print()
@@ -156,8 +152,7 @@ def map_and_append_csv_robust(input_file,
                     mapped_row = {}
                     for old_col, new_col in column_mapping.items():
 
-
-                        if new_col == 'recordId':
+                        if new_col == 'id':
                             mapped_row[new_col] = str(uuid.uuid4())
 
                         elif new_col in list(function_map.keys()):
@@ -174,68 +169,6 @@ def map_and_append_csv_robust(input_file,
 
     return
 
-def create_titan_v1_jsonl(input_csv, output_jsonl, id_column, text_columns, separator=" "):
-    """
-    Converts a CSV to Amazon Bedrock JSONL format for Titan Embeddings v1.
-    
-    Args:
-        input_csv (str): Path to source CSV.
-        output_jsonl (str): Path to output JSONL file.
-        id_column (str): The CSV column to use as 'recordId'.
-        text_columns (list): A list of column names to combine into the embedding input.
-        separator (str): String used to join the text columns (default is a space).
-    """
-    
-    success_count = 0
-    
-    try:
-        with open(input_csv, mode='r', encoding='utf-8-sig') as infile:
-            reader = csv.DictReader(infile)
-            
-            all_headers = reader.fieldnames
-            missing_cols = [col for col in text_columns + [id_column] if col not in all_headers]
-            
-            if missing_cols:
-                print(f"Error: The following columns are missing in the CSV: {missing_cols}")
-                return
-
-            with open(output_jsonl, mode='w', encoding='utf-8') as outfile:
-                print(f"Processing {input_csv}...")
-                
-                for row in reader:
-                    record_id = row.get(id_column, "").strip()
-                    
-                
-                    if not record_id:
-                        continue
-
-                    combined_text_parts = [row.get(col, "").strip() for col in text_columns]
-                    
-        
-                    clean_parts = [text for text in combined_text_parts if text]
-                    
-                    final_input_text = separator.join(clean_parts)
-                    
-    
-                    if not final_input_text:
-                        continue
-
-                    json_record = {
-                        "recordId": record_id,
-                        "modelInput": {
-                            "inputText": final_input_text
-                        }
-                    }
-
-                    outfile.write(json.dumps(json_record) + "\n")
-                    success_count += 1
-
-        print(f"Success! Generated {success_count} records in '{output_jsonl}'")
-
-    except FileNotFoundError:
-        print(f"Error: File '{input_csv}' not found.")
-    except Exception as e:
-        print(f"An error occurred: {e}")
 
 def process_all():
 
@@ -267,10 +200,7 @@ if __name__ == "__main__":
 
     #sample_data(OUTPUT_CSV)
 
-    #convert_csv_to_bedrock_jsonl(OUTPUT_CSV, OUTPUT_JSON, text_column="description")
 
-    create_titan_v1_jsonl(OUTPUT_CSV,
-                          OUTPUT_JSON,
-                          'recordId',
-                          ['title','description'])
 
+
+#EOF

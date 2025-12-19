@@ -16,6 +16,7 @@ os.environ['AWS_BEARER_TOKEN_BEDROCK'] = API_KEY
 
 BEDROCK_CLIENT = boto3.client(service_name='bedrock-runtime',region_name="us-east-1")
 
+
 def aws_bedrock(input_text, 
                 model_id = "amazon.titan-embed-text-v1"):
 
@@ -96,8 +97,29 @@ def aws_bedrock_multiple(texts,ids):
             result = future.result()
             results.append(result)
 
-    return results 
+    return results
 
+def aws_bedrock_multiple_no_ids(texts):
+
+    ids = list(range(0, len(texts)))
+
+    results = []
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
+
+        future_to_text = {
+            executor.submit(aws_bedrock_batch, text, id ): text
+            for text,id in zip(texts,ids)
+        }
+        
+        # Iterate over the completed futures and collect results
+        for future in concurrent.futures.as_completed(future_to_text):
+            result = future.result()
+            results.append(result)
+
+    embeddings = [d["e"] for d in sorted(results, key=lambda x: x["id"])]
+
+    return  embeddings
 
 def single():
 
@@ -118,7 +140,24 @@ def multiple():
 
     for r in results:
         print(r['id'],r['e'][0:5])
+
+def multiple_no_ids():
+
+    texts = ["What are the different services that you offer? Telephone and call.", 
+             "This method runs multiple synchronous boto3.invoke_model calls simultaneously using a thread pool. Since the network call (I/O) is the bottleneck, threading is very effective. Stuff Stuff and more stuff.",
+             "What are the different services that you offer?", 
+             "This method runs multiple synchronous boto3.invoke_model calls simultaneously using a thread pool. Since the network call (I/O) is the bottleneck, threading is very effective."]
+
+
+    results = aws_bedrock_multiple_no_ids(texts)
+
+    print()
+
+    for i,r in enumerate(results):
+        print(i," : ",r[0:5])
+
+    return
     
 
 if __name__ == "__main__":
-    single()
+    multiple_no_ids()

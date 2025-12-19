@@ -60,7 +60,7 @@ def test_connection():
 
 #SBIR_AWARDS_DATA
 
-SQL_TABLE_SBRI_AWARD = "public_sbri_awards_test"
+SQL_TABLE_SBRI_AWARD = "demand_v0"
 
 SQL_QUERY_CREATE_TABLE_SBRI_AWARD = """
 CREATE TABLE public_sbri_awards_test (
