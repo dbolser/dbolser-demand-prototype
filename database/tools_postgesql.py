@@ -22,10 +22,6 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 
-#Create some embeddings
-
-EMBEDDING_MODEL = 'amazon.titan-embed-text-v1'
-
 # Load PostgreSQL database details
 
 load_dotenv()
@@ -60,51 +56,40 @@ def test_connection():
 
 #SBIR_AWARDS_DATA
 
-SQL_TABLE_SBRI_AWARD = "demand_v0"
+SQL_TABLE_NAME = "demand_v0"
 
-SQL_QUERY_CREATE_TABLE_SBRI_AWARD = """
-CREATE TABLE public_sbri_awards_test (
+SQL_QUERY_CREATE = """
+CREATE TABLE demand_v0 (
     id SERIAL PRIMARY KEY,
-    award_title TEXT,
-    company_name TEXT,
-    award_amount NUMERIC(10, 2),
-    award_year INTEGER,
-    abstract TEXT,
-    abstract_summary TEXT,
-    company_url TEXT,
-    proposal_award_date DATE,
-    contract_end_data DATE,
-    phase TEXT,
-    agency TEXT,
-    address TEXT,
-    pi_name TEXT, 
-    pi_email TEXT,
-    poc_name TEXT,
-    poc_email TEXT,
+    uuid TEXT,
+    title TEXT,
+    closingDate DATE,
+    funder TEXT,
+    stage TEXT,
+    value NUMERIC(15, 2),
+    description TEXT,
+    contact TEXT,
+    email TEXT,
+    phone TEXT,
+    link TEXT,
     embedding VECTOR(1536)
 );
 """
-
-DATA_FOLDER_SBIR_AWARD = './data/SBIR_AWARDS/'
-CSV_TEST_FILE_PATH = "./data/TESTS/sbir_awards.csv"
-CSV_TEST_FILE_PATH = "./data/SBIR_AWARDS/00.csv"
-
-CSV_SBIR_AWARDS = "./data/SBIR_AWARDS/award_data.csv"
+DATA_FOLDER = './data/'
+CSV_PATH = "./records/demand.csv"
 
 SQL_COLUMN_MAPPING: Dict[str, str] = {
-    'Award Title': 'award_title',
-    'Company Name': 'company_name',
-    'Award Amount': 'award_amount',
-    'Award Year': 'award_year',
-    'Abstract' : 'abstract',
-    'Company URL':'company_url',
-    'Proposal Award Date': 'proposal_award_date',
-    'Contract End Date' : 'contract_end_data',
-    'Phase':'phase',
-    'PI Name':'pi_name',
-    'PI Email':'pi_email',
-    'POC Name':'poc_name',
-    'POC Email':'poc_email'
+    'uuid': 'uuid',
+    'title': 'title',
+    'closingDate': 'closingdate',
+    'funder':'funder',
+    'stage':'stage',
+    'value':'value',
+    'description':'description',
+    'contact':'contact',
+    'email':'email',
+    'phone':'phone',
+    'link':'link'
 }
 
 # Heloper functions for load CSV data into DB
@@ -404,7 +389,7 @@ def create_tables():
         if not db_manager.connect():
             return
 
-        db_manager.create_table(SQL_TABLE_SBRI_AWARD,SQL_QUERY_CREATE_TABLE_SBRI_AWARD)
+        db_manager.create_table(SQL_TABLE_NAME,SQL_QUERY_CREATE)
 
     finally:
         db_manager.close()
@@ -417,13 +402,13 @@ def delete_tables():
         if not db_manager.connect():
             return
 
-        db_manager.delete_table(SQL_TABLE_SBRI_AWARD)
+        db_manager.delete_table(SQL_TABLE_NAME)
 
     finally:
         
         db_manager.close()
 
-def generate_embeddings(N=1):
+def generate_embeddings(N=100):
 
     db_manager = DatabaseManager()
 
@@ -433,14 +418,14 @@ def generate_embeddings(N=1):
         
         for i in range(0,N):
 
-            c = db_manager.embeddings_null_count(SQL_TABLE_SBRI_AWARD,
-                                        'abstract',
+            c = db_manager.embeddings_null_count(SQL_TABLE_NAME,
+                                        'description',
                                         'embedding')
             
 
             if c > 0:
-                db_manager.generate_embeddings(SQL_TABLE_SBRI_AWARD,
-                                            'abstract',
+                db_manager.generate_embeddings(SQL_TABLE_NAME,
+                                            'description',
                                             'embedding')
                 
             else:
@@ -454,12 +439,6 @@ def generate_embeddings(N=1):
 
 if __name__ == "__main__":
 
-    #load_csv_to_sql_with_pandas(SQL_TABLE_SBRI_AWARD,
-    #                            CSV_TEST_FILE_PATH,
-    #                            SQL_COLUMN_MAPPING)
-
-    #load_csv_to_sql_with_pandas(SQL_TABLE_SBRI_AWARD,CSV_SBIR_AWARDS,SQL_COLUMN_MAPPING)
-
     #load_csv_multiple(SQL_TABLE_SBRI_AWARD,
     #                  DATA_FOLDER_SBIR_AWARD,
     #                  SQL_COLUMN_MAPPING)
@@ -467,9 +446,12 @@ if __name__ == "__main__":
 
     #create_tables()
 
+    #load_csv_to_sql_with_pandas(SQL_TABLE_NAME,
+    #                            CSV_PATH,
+    #                            SQL_COLUMN_MAPPING)
+
     #delete_tables()
 
-    #create_tables()
 
     generate_embeddings()
 

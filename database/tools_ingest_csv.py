@@ -2,6 +2,7 @@ import csv
 import os
 import json
 import uuid
+from multidict import MultiDict
 
 
 from util import extract_plain_text,link_from_id
@@ -12,19 +13,19 @@ OUTPUT_CSV = './records/demand.csv'
 # SAM_GOV
 
 USA_CONTRACTS_CSV = './data/usa_contracts_sam_gov.csv'
-USA_CONTRACT_MAP = {
-        '':'id',
-        'Title': 'title',
-        'ResponseDeadLine':'closingDate',
-        'Department/Ind.Agency':'funder',
-        'Type':'stage',
-        'Award$':'value',
-        'Description':'description',
-        'PrimaryContactFullname':'contact',
-        'PrimaryContactEmail':'email',
-        'PrimaryContactPhone':'phone',
-        'Link':'link'
-    }
+USA_CONTRACT_MAP = MultiDict([
+        ('','uuid'),
+        ('Title', 'title'),
+        ('ResponseDeadLine','closingDate'),
+        ('Department/Ind.Agency','funder'),
+        ('Type','stage'),
+        ('Award$','value'),
+        ('Description','description'),
+        ('PrimaryContactFullname','contact'),
+        ('PrimaryContactEmail','email'),
+        ('PrimaryContactPhone','phone'),
+        ('Link','link')
+])
 
 USA_CONTRACTS_FUNCTION_MAP = {}
 
@@ -32,19 +33,19 @@ USA_CONTRACTS_FUNCTION_MAP = {}
 
 USA_GRANTS = './data/usa_grants_grants_gov_open.csv'
 
-USA_GRANTS_MAP = {
-        '':'id',
-        'opportunity_title': 'title',
-        'close_date':'closingDate',
-        'agency_name':'funder',
-        'opportunity_status':'stage',
-        'award_ceiling':'value',
-        'summary_description':'description',
-        'agency_contact_description':'contact',
-        'agency_email_address':'email',
-        'agency_contact_description':'phone',
-        'opportunity_id':'link'
-    }
+USA_GRANTS_MAP = MultiDict([
+        ('','uuid'),
+        ('opportunity_title', 'title'),
+        ('close_date','closingDate'),
+        ('agency_name','funder'),
+        ('opportunity_status','stage'),
+        ('award_ceiling','value'),
+        ('summary_description','description'),
+        ('agency_contact_description','contact'),
+       ('agency_email_address','email'),
+        ('agency_contact_description','phone'),
+        ('opportunity_id','link')
+])
 
 USA_GRANTS_FUNCION_MAP = {
     'description':extract_plain_text,
@@ -55,19 +56,19 @@ USA_GRANTS_FUNCION_MAP = {
 
 SBIR_AWARDS_ALL_CSV = 'data/usa_sbir_awards.csv'
 
-USA_SBIR_AWARDS_MAP = {
-        '':'id',
-        'Award Title': 'title',
-        'Contract End Date':'closingDate',
-        'Agency':'funder',
-        'Phase':'stage',
-        'Award Amount':'value',
-        'Abstract':'description',
-        'PI Name':'contact',
-        'PI Email':'email',
-        'PI Phone':'phone',
-        'Company Website':'link'
-    }
+USA_SBIR_AWARDS_MAP = MultiDict([
+        ('','uuid'),
+        ('Award Title', 'title'),
+        ('Contract End Date','closingDate'),
+        ('Agency','funder'),
+        ('Phase','stage'),
+        ('Award Amount','value'),
+        ('Abstract','description'),
+        ('PI Name','contact'),
+        ('PI Email','email'),
+        ('PI Phone','phone'),
+        ('Company Website','link')
+])
 
 USA_SBIR_FUNCTION_MAP = {}
 
@@ -150,9 +151,11 @@ def map_and_append_csv_robust(input_file,
                 
                 for row in reader:
                     mapped_row = {}
+
                     for old_col, new_col in column_mapping.items():
 
-                        if new_col == 'id':
+
+                        if new_col == 'uuid':
                             mapped_row[new_col] = str(uuid.uuid4())
 
                         elif new_col in list(function_map.keys()):
@@ -198,7 +201,7 @@ if __name__ == "__main__":
    
     process(1)
 
-    #sample_data(OUTPUT_CSV)
+    #sample_data(USA_GRANTS)
 
 
 
