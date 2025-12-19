@@ -40,15 +40,13 @@ def csv_to_vector_parquet(csv_path, parquet_path):
             # Call the embedding function
             batch_vectors = get_embeddings_batch(batch_texts)
             all_vectors.extend(batch_vectors)
-            logging.info(f"   ✓ Processed {min(i + BATCH_SIZE, total_rows)}/{total_rows}")
+            logging.info(f"✓ Processed {min(i + BATCH_SIZE, total_rows)}/{total_rows}")
             
             # Optional: Sleep to avoid hitting rate limits if using a strict API
             # time.sleep(0.1) 
             
         except Exception as e:
             logging.error(f"Error in batch starting at index {i}: {e}")
-           
-           
             raise e
 
     # Assign the complete list of vectors back to the DataFrame
@@ -69,6 +67,7 @@ def csv_to_vector_parquet(csv_path, parquet_path):
     logging.info(f"Saving to {parquet_path}...")
     final_df.to_parquet(parquet_path, engine='pyarrow', compression='snappy')
     logging.info("Done!")
+
 
 if __name__ == "__main__":
 
