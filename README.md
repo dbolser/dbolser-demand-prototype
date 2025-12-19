@@ -1,6 +1,6 @@
 # Demand-Prototype
 
-Prototype demand model with front-end prototype interface.
+Prototype demand model with database creation, brackend services and front-end prototype interface.
 
 # Experimental Architecture
 
