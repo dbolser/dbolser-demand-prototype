@@ -16,7 +16,6 @@ os.environ['AWS_BEARER_TOKEN_BEDROCK'] = API_KEY
 
 BEDROCK_CLIENT = boto3.client(service_name='bedrock-runtime',region_name="us-east-1")
 
-
 def aws_bedrock(input_text, 
                 model_id = "amazon.titan-embed-text-v1"):
 
@@ -51,7 +50,7 @@ def aws_bedrock_batch(input_text,id,
                 model_id = "amazon.titan-embed-text-v1"):
 
     """
-    Generate embeddings using AWS BEDROCK.
+    Generate batch embeddings using AWS BEDROCK.
     """
 
     try:
