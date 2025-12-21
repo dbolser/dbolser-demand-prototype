@@ -1,6 +1,7 @@
 from bs4 import BeautifulSoup
 from dateutil import parser
 from datetime import datetime
+import re
 
 
 
@@ -41,3 +42,14 @@ def standardize_date(date_str):
     except (ValueError, OverflowError, TypeError) as e:
         return None
 
+
+
+def clean_currency(value):
+    if value is None:
+        return None
+    # Remove '$', ',', and any whitespace
+    clean_val = re.sub(r'[^\d.]', '', str(value))
+    try:
+        return float(clean_val)
+    except ValueError:
+        return None

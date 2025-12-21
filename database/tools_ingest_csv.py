@@ -5,7 +5,7 @@ import uuid
 from multidict import MultiDict
 
 
-from util import extract_plain_text,link_from_id,standardize_date
+from util import extract_plain_text,link_from_id,standardize_date,clean_currency
 
 #Data_to_map
 OUTPUT_CSV = './records/demand.csv'
@@ -30,7 +30,8 @@ USA_CONTRACT_MAP = MultiDict([
 ])
 
 USA_CONTRACTS_FUNCTION_MAP = {
-    'closingdate':standardize_date
+    'closingdate':standardize_date,
+    'value':clean_currency
 }
 
 # GRANTS_GOV
@@ -54,7 +55,8 @@ USA_GRANTS_MAP = MultiDict([
 USA_GRANTS_FUNCION_MAP = {
     'description':extract_plain_text,
     'link':link_from_id,
-    'closingdate':standardize_date
+    'closingdate':standardize_date,
+     'value':clean_currency
 }
 
 # SBIR_AWARDS_ALL
@@ -76,7 +78,8 @@ USA_SBIR_AWARDS_MAP = MultiDict([
 ])
 
 USA_SBIR_FUNCTION_MAP = {
-    'closingdate':standardize_date
+    'closingdate':standardize_date,
+     'value':clean_currency
 }
 
 # Create datasets to map
@@ -275,9 +278,11 @@ if __name__ == "__main__":
 
     #sample_data(USA_GRANTS)
 
-    #process_folder_of_csvs(DATA_DIR,TEST_DIR, 20)
+    #process_folder_of_csvs(DATA_DIR,TEST_DIR, 1000)
 
-    process_all_test_data()
+    #process_all_test_data()
+
+    #process_all()
 
 
 

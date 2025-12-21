@@ -56,17 +56,17 @@ def test_connection():
 
 #SBIR_AWARDS_DATA
 
-SQL_TABLE_NAME = "demand_v0"
+SQL_TABLE_NAME = "demand_v0_beta_dev"
 
 SQL_QUERY_CREATE = """
-CREATE TABLE demand_v0 (
+CREATE TABLE demand_v0_beta_dev (
     id SERIAL PRIMARY KEY,
     uuid TEXT,
     title TEXT,
-    closingDate DATE,
+    closingdate DATE,
     funder TEXT,
     stage TEXT,
-    value NUMERIC(15, 2),
+    value NUMERIC,
     description TEXT,
     contact TEXT,
     email TEXT,
@@ -81,7 +81,7 @@ CSV_PATH = "./records/demand.csv"
 SQL_COLUMN_MAPPING: Dict[str, str] = {
     'uuid': 'uuid',
     'title': 'title',
-    'closingDate': 'closingdate',
+    'closingdate': 'closingdate',
     'funder':'funder',
     'stage':'stage',
     'value':'value',
@@ -444,15 +444,13 @@ if __name__ == "__main__":
     #                  SQL_COLUMN_MAPPING)
 
 
+    #delete_tables()
+  
     #create_tables()
 
-    #load_csv_to_sql_with_pandas(SQL_TABLE_NAME,
-    #                            CSV_PATH,
-    #                            SQL_COLUMN_MAPPING)
+    #load_csv_to_sql_with_pandas(SQL_TABLE_NAME,CSV_PATH,SQL_COLUMN_MAPPING)
 
-    #delete_tables()
-
-
+    
     generate_embeddings()
 
 

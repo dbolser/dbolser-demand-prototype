@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from botocore.exceptions import ClientError
 
 import concurrent.futures
+import logging
 
 MAX_WORKERS = 10 
 
@@ -15,6 +16,9 @@ API_KEY = os.getenv("AWS_BEARER_TOKEN_BEDROCK")
 os.environ['AWS_BEARER_TOKEN_BEDROCK'] = API_KEY
 
 BEDROCK_CLIENT = boto3.client(service_name='bedrock-runtime',region_name="us-east-1")
+
+MAX_TOKEN_LIMIT = 8192 
+CHAR_LIMIT = MAX_TOKEN_LIMIT * 3
 
 def aws_bedrock(input_text, 
                 model_id = "amazon.titan-embed-text-v1"):
@@ -46,37 +50,44 @@ def aws_bedrock(input_text,
         
         return None
     
-def aws_bedrock_batch(input_text,id, 
-                model_id = "amazon.titan-embed-text-v1"):
-
+def aws_bedrock_batch(input_text, id, model_id="amazon.titan-embed-text-v1"):
     """
-    Generate batch embeddings using AWS BEDROCK.
+    Generate batch embeddings using AWS BEDROCK with token truncation.
     """
-
     try:
+        # 1. Truncate text if it exceeds a safe character limit
+        # Note: Titan V1 specifically prefers text under 8k tokens.
+        if len(input_text) > CHAR_LIMIT:
+            input_text = input_text[:CHAR_LIMIT]
+            logging.info(f"Input for ID {id} was truncated to stay within limits.")
 
-        # Create request body.
+        # 2. Create request body
         body = json.dumps({
             "inputText": input_text,
         })
 
         accept = "application/json"
         content_type = "application/json"
+        
+        # 3. Invoke Model
         response = BEDROCK_CLIENT.invoke_model(
-            body=body, modelId=model_id, accept=accept, contentType=content_type
+            body=body, 
+            modelId=model_id, 
+            accept=accept, 
+            contentType=content_type
         )
+        
         response_body = json.loads(response.get('body').read())
-
-        embedding = response_body['embedding']
+        embedding = response_body.get('embedding')
 
         return {
-                "id":id,
-                "e":embedding
-                }
+            "id": id,
+            "e": embedding
+        }
 
-    except ClientError as err:
-        message = err.response_body["Error"]["Message"]
-        
+    except Exception as err:
+        # Improved error handling for Bedrock ClientErrors
+        logging.error(f"Error processing ID {id}: {err}")
         return None
 
 
@@ -156,7 +167,7 @@ def multiple_no_ids():
         print(i," : ",r[0:5])
 
     return
-    
+
 
 if __name__ == "__main__":
     multiple_no_ids()
