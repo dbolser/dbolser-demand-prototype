@@ -28,10 +28,51 @@ class ReportRequest(BaseModel):
 
 # --- Mock Database ---
 MOCK_DATA = [
-    { "id": 101, "score_val": 98, "score": "98%", "title": "Software License Renewal", "stage": "Discovery", "funder": "Internal Ops", "closingDate": "2023-12-01", "value": "$120,000", "description": "Renewal of enterprise wide software licenses...", "department": "IT", "owner": "John Doe" },
-    { "id": 102, "score_val": 85, "score": "85%", "title": "Office Furniture Supply", "stage": "Tender", "funder": "Facilities Grant", "closingDate": "2023-11-15", "value": "$45,000", "description": "Supply and delivery of ergonomic chairs...", "department": "Facilities", "owner": "Jane Smith" },
-    { "id": 103, "score_val": 72, "score": "72%", "title": "Security Services", "stage": "Evaluation", "funder": "Corp HQ", "closingDate": "2024-01-20", "value": "$200,000", "description": "24/7 onsite security personnel...", "department": "Operations", "owner": "Mike Ross" },
-    { "id": 104, "score_val": 60, "score": "60%", "title": "Catering Contract", "stage": "Awarded", "funder": "Staff Welfare", "closingDate": "2023-10-30", "value": "$15,000", "description": "Daily catering services...", "department": "HR", "owner": "Rachel Green" }
+    {
+        "id": 1,
+        "uuid": "550e8400-e29b-41d4-a716-446655440000",
+        "title": "Renewable Energy Infrastructure Grant",
+        "closingdate": "2024-12-31",
+        "funder": "Global Green Initiative",
+        "stage": "Open",
+        "value": 500000.00,
+        "description": "Funding for solar array installation in rural communities.",
+        "contact": "Jane Doe",
+        "email": "j.doe@globalgreen.org",
+        "phone": "+1-555-010-9988",
+        "link": "https://globalgreen.org/grants/solar-2024",
+        "embedding": [0.012, -0.004, 0.087] 
+    },
+    {
+        "id": 2,
+        "uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "title": "Urban AI Mobility Pilot",
+        "closingdate": "2025-03-15",
+        "funder": "TechCity Ventures",
+        "stage": "Draft",
+        "value": 1250000.50,
+        "description": "Pilot program for AI-driven traffic management systems.",
+        "contact": "Marcus Smith",
+        "email": "m.smith@techcity.io",
+        "phone": "+44-20-7946-0958",
+        "link": "https://techcity.io/mobility-lab",
+        "embedding": [-0.045, 0.022, -0.011]
+    },
+    {
+        "id": 3,
+        "uuid": "a1b2c3d4-e5f6-4g7h-8i9j-k0l1m2n3o4p5",
+        "title": "Clean Water Access Fund",
+        "closingdate": "2024-08-20",
+        "funder": "Oasis Foundation",
+        "stage": "Closed",
+        "value": 75000.00,
+        "description": "Small scale grants for community-led water filtration projects.",
+        "contact": "Sarah Chen",
+        "email": "schen@oasisfoundation.net",
+        "phone": None,
+        "link": "https://oasisfoundation.net/apply",
+        "embedding": [0.033, -0.021, 0.009]
+    }
 ]
 
 # --- Endpoints ---
