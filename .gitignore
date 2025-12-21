@@ -211,4 +211,5 @@ __marimo__/
 /data/
 /records/
 *.out
+/testdata/
 

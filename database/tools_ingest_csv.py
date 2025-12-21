@@ -9,7 +9,10 @@ from util import extract_plain_text,link_from_id
 
 #Data_to_map
 OUTPUT_CSV = './records/demand.csv'
- 
+TEST_NROWS = 15
+DATA_DIR = './data/'
+TEST_DIR = './testdata/'
+
 # SAM_GOV
 
 USA_CONTRACTS_CSV = './data/usa_contracts_sam_gov.csv'
@@ -106,6 +109,53 @@ def sample_data(file_path):
 
     return
 
+def process_single_csv(source_path, dest_path, n_rows):
+    """
+    Copies the first N rows from one specific CSV to a destination path.
+    """
+
+    detected_encoding = get_valid_encoding(source_path)
+
+    try:
+        with open(source_path, mode='r', newline='', encoding=detected_encoding) as infile:
+            reader = csv.reader(infile)
+            with open(dest_path, mode='w', newline='', encoding='utf-8') as outfile:
+                writer = csv.writer(outfile)
+                
+                for i, row in enumerate(reader):
+                    if i >= n_rows:
+                        break
+                    writer.writerow(row)
+        return True
+    except Exception as e:
+        print(f"Error processing {source_path}: {e}")
+        return False
+
+def process_folder_of_csvs(input_folder, output_folder, n_rows):
+    """
+    Iterates through a folder and uses process_single_csv for each file.
+    """
+    # Ensure the output directory exists
+    if not os.path.exists(output_folder):
+        os.makedirs(output_folder)
+        print(f"Created folder: {output_folder}")
+
+    # listdir returns only filenames; we combine them with folder paths
+    files = [f for f in os.listdir(input_folder) if f.endswith('.csv')]
+    
+    if not files:
+        print("No CSV files found in the input folder.")
+        return
+
+    for filename in files:
+        source = os.path.join(input_folder, filename)
+        destination = os.path.join(output_folder, f"test_{filename}")
+        
+        success = process_single_csv(source, destination, n_rows)
+        if success:
+            print(f"Done: {filename} -> test_{filename}")
+
+
 def get_valid_encoding(file_path):
     """
     Helper function to determine which encoding allows us to read the file.
@@ -196,12 +246,17 @@ def process(dataset):
     return
 
 
+
+
+
 if __name__ == "__main__":
 
    
-    process(1)
+    #process(1)
 
     #sample_data(USA_GRANTS)
+
+    process_folder_of_csvs(DATA_DIR,TEST_DIR, 20)
 
 
 
