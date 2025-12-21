@@ -5,6 +5,7 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 import logging
+from psycopg2.extras import RealDictCursor
 
 from collections import defaultdict
 
@@ -28,10 +29,64 @@ def search_demand_database(text):
             "stage":r[2],
             "funder":r[3],
             "closingDate":str(r[4]),
-            "value":str(r[5])
+            "value":r[5]
         })
 
     return formatted_results
+
+def demand_database_record(record_id):
+
+    conn = None
+
+    try:
+
+        logger.info("Attempting to connect to PostgreSQL...")
+
+        # Connect to your PostgreSQL database
+        conn = psycopg2.connect(
+                user=os.getenv("DEV_DB_USER"),
+                password=os.getenv("DEV_DB_PSWD"),
+                host=os.getenv("DEV_DB_HOST"),
+                port=os.getenv("DEV_DB_PORT"),
+                database=os.getenv("DEV_DB_NAME"),
+                sslmode='require'
+            )
+        cursor = conn.cursor(cursor_factory=RealDictCursor)
+
+        # SQL query using %s as the placeholder
+        sql_query = """SELECT
+                        id,
+                        uuid,
+                        title,
+                        stage, 
+                        funder,
+                        closingdate,
+                        value,
+                        description,
+                        contact,
+                        email,
+                        phone,
+                        link
+                        FROM 
+                            demand_v0_beta_dev 
+                        WHERE 
+                        id = %s;"""
+
+        # Execute the query (parameters must be in a tuple or list)
+        cursor.execute(sql_query, (record_id,))
+
+        # Fetch the result
+        record = cursor.fetchone()
+
+        return dict(record) if record else None
+
+    except (Exception, Error) as error:
+        logger.error(f"Error while connecting to PostgreSQL: {error}")
+    finally:
+        if conn:
+            cursor.close()
+            conn.close()
+
 
 def perform_search(query_vector: List[float], k: int = 10):
     """Performs a vector similarity search."""
@@ -101,7 +156,15 @@ def test_search():
     return
 
 
+def test_record():
+
+    record = demand_record(1)
+
+
+    print(record)
+
+
 if __name__ == "__main__":
 
 
-    test_search()
+    test_record()
