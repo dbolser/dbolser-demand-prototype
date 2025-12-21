@@ -7,6 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 import random
 import logging
 
+from dbsearch import search_demand_database
+
 logger = logging.getLogger("uvicorn")
 
 app = FastAPI()
@@ -87,29 +89,17 @@ async def search_items(request: SearchRequest):
     response_data = []
     for group in request.groups:
 
-        #logger.info(f"{group.groupId}  :  {group.terms}")
+        logger.info(f"{group.groupId}  :  {group.terms}")
+        formatted_results = search_demand_database(" ".join(group.terms))
 
-
-        group_results_raw = random.sample(MOCK_DATA, k=random.randint(1, 3))
-        
-        total_score_val = 0.2
-        avg_score = int(total_score_val / len(group_results_raw)) if group_results_raw else 0
-        
-        formatted_results = []
-        for item in group_results_raw:
-            formatted_results.append({
-                "id": item["id"],
-                "score": 0.1,
-                "title": item["title"],
-                "stage": item["stage"],
-                "funder": item["funder"],
-                "closingDate": item["closingdate"],
-                "value": item["value"]
-            })
-
+        total_score = 0.0
+        for r in formatted_results:
+            total_score = total_score + float(r['score'])
+        avg_score = total_score / len(formatted_results)
+   
         response_data.append({
             "groupId": group.groupId,
-            "groupScore": f"{avg_score}%",
+            "groupScore": avg_score,
             "results": formatted_results
         })
     return response_data

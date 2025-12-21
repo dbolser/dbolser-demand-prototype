@@ -112,7 +112,7 @@ function renderResultTables(groupsData) {
             <div class="table-title-row">
                 <span style="font-weight:bold; color:#333;">${title}</span>
                 <span style="font-weight:bold; color:green; background:#e8f5e9; padding:4px 8px; border-radius:4px;">
-                    Total Score: ${group.groupScore}
+                    Total Score: ${group.groupScore.toFixed(2)}
                 </span>
             </div>
             <div class="table-scroll-area">
@@ -132,7 +132,7 @@ function renderResultTables(groupsData) {
                     <tbody>
                         ${group.results.map(item => `
                             <tr>
-                                <td>${item.score}</td>
+                                <td>${item.score.toFixed(2)}</td>
                                 <td><strong>${item.title}</strong></td>
                                 <td>${item.stage}</td>
                                 <td>${item.funder}</td>
