@@ -1,4 +1,8 @@
 from bs4 import BeautifulSoup
+from dateutil import parser
+from datetime import datetime
+
+
 
 def extract_plain_text(description):
     
@@ -25,3 +29,15 @@ def link_from_id(input):
     base = f"https://simpler.grants.gov/opportunity/{input}"
 
     return base
+
+def standardize_date(date_str):
+    """
+    Parses a variety of date string formats and returns them 
+    in the standard YYYY-MM-DD format.
+    """
+    try:
+        dt = parser.parse(date_str, fuzzy=False)
+        return dt.strftime('%Y-%m-%d')
+    except (ValueError, OverflowError, TypeError) as e:
+        return None
+

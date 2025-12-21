@@ -5,11 +5,10 @@ import uuid
 from multidict import MultiDict
 
 
-from util import extract_plain_text,link_from_id
+from util import extract_plain_text,link_from_id,standardize_date
 
 #Data_to_map
 OUTPUT_CSV = './records/demand.csv'
-TEST_NROWS = 15
 DATA_DIR = './data/'
 TEST_DIR = './testdata/'
 
@@ -19,7 +18,7 @@ USA_CONTRACTS_CSV = './data/usa_contracts_sam_gov.csv'
 USA_CONTRACT_MAP = MultiDict([
         ('','uuid'),
         ('Title', 'title'),
-        ('ResponseDeadLine','closingDate'),
+        ('ResponseDeadLine','closingdate'),
         ('Department/Ind.Agency','funder'),
         ('Type','stage'),
         ('Award$','value'),
@@ -30,16 +29,18 @@ USA_CONTRACT_MAP = MultiDict([
         ('Link','link')
 ])
 
-USA_CONTRACTS_FUNCTION_MAP = {}
+USA_CONTRACTS_FUNCTION_MAP = {
+    'closingdate':standardize_date
+}
 
 # GRANTS_GOV
 
-USA_GRANTS = './data/usa_grants_grants_gov_open.csv'
+USA_GRANTS = './data/usa_grants_grants_gov.csv'
 
 USA_GRANTS_MAP = MultiDict([
         ('','uuid'),
         ('opportunity_title', 'title'),
-        ('close_date','closingDate'),
+        ('close_date','closingdate'),
         ('agency_name','funder'),
         ('opportunity_status','stage'),
         ('award_ceiling','value'),
@@ -52,7 +53,8 @@ USA_GRANTS_MAP = MultiDict([
 
 USA_GRANTS_FUNCION_MAP = {
     'description':extract_plain_text,
-    'link':link_from_id
+    'link':link_from_id,
+    'closingdate':standardize_date
 }
 
 # SBIR_AWARDS_ALL
@@ -62,7 +64,7 @@ SBIR_AWARDS_ALL_CSV = 'data/usa_sbir_awards.csv'
 USA_SBIR_AWARDS_MAP = MultiDict([
         ('','uuid'),
         ('Award Title', 'title'),
-        ('Contract End Date','closingDate'),
+        ('Contract End Date','closingdate'),
         ('Agency','funder'),
         ('Phase','stage'),
         ('Award Amount','value'),
@@ -73,7 +75,9 @@ USA_SBIR_AWARDS_MAP = MultiDict([
         ('Company Website','link')
 ])
 
-USA_SBIR_FUNCTION_MAP = {}
+USA_SBIR_FUNCTION_MAP = {
+    'closingdate':standardize_date
+}
 
 # Create datasets to map
 
@@ -86,6 +90,10 @@ MAPPING_LIST = [USA_CONTRACT_MAP,
 FUNCTION_LIST = [USA_CONTRACTS_FUNCTION_MAP,
                  USA_GRANTS_FUNCION_MAP,
                  USA_SBIR_FUNCTION_MAP]
+
+TEST_CVLIST = ['./testdata/test_usa_contracts_sam_gov.csv',
+                './testdata/test_usa_grants_grants_gov.csv',
+                './testdata/test_usa_sbir_awards.csv']
 
 # Functions
 
@@ -238,25 +246,38 @@ def process_all():
 
 def process(dataset):
 
-    map_and_append_csv_robust(CSV_LIST[dataset], 
+    map_and_append_csv_robust(TEST_CVLIST[dataset], 
                                 OUTPUT_CSV, 
                                 MAPPING_LIST[dataset],
                                 FUNCTION_LIST[dataset])
 
     return
 
+def process_all_test_data():
+
+    
+    for csvfile,mapping,fmapping in zip (TEST_CVLIST,
+                                        MAPPING_LIST,
+                                        FUNCTION_LIST):
+
+        map_and_append_csv_robust(csvfile, 
+                                    OUTPUT_CSV, 
+                                    mapping,
+                                    fmapping)
 
 
-
+    return
 
 if __name__ == "__main__":
 
    
-    #process(1)
+    #process(2)
 
     #sample_data(USA_GRANTS)
 
-    process_folder_of_csvs(DATA_DIR,TEST_DIR, 20)
+    #process_folder_of_csvs(DATA_DIR,TEST_DIR, 20)
+
+    process_all_test_data()
 
 
 
