@@ -158,7 +158,7 @@ def test_search():
 
 def test_record():
 
-    record = demand_record(1)
+    record = demand_database_record(1)
 
 
     print(record)

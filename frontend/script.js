@@ -240,13 +240,15 @@ function renderDetails(item) {
             <h3>${item.title}</h3>
             <hr>
             <div class="detail-row"><span class="detail-label">Project ID:</span> <span>${item.id}</span></div>
-            <div class="detail-row"><span class="detail-label">Match Score:</span> <span style="color: green; font-weight:bold;">${item.score}</span></div>
+            <div class="detail-row"><span class="detail-label">Recod UUID:</span> <span>${item.uuid}</span></div>
             <div class="detail-row"><span class="detail-label">Stage:</span> <span>${item.stage}</span></div>
             <div class="detail-row"><span class="detail-label">Funder:</span> <span>${item.funder}</span></div>
             <div class="detail-row"><span class="detail-label">Contract Value:</span> <span>${item.value}</span></div>
-            <div class="detail-row"><span class="detail-label">Closing Date:</span> <span>${item.closingDate}</span></div>
-            <div class="detail-row"><span class="detail-label">Department:</span> <span>${item.department}</span></div>
-            <div class="detail-row"><span class="detail-label">Owner:</span> <span>${item.owner}</span></div>
+            <div class="detail-row"><span class="detail-label">Closing Date:</span> <span>${item.closingdate}</span></div>
+            <div class="detail-row"><span class="detail-label">Link:</span> <span>${item.link}</span></div>
+            <div class="detail-row"><span class="detail-label">Contact:</span> <span>${item.contact}</span></div>
+            <div class="detail-row"><span class="detail-label">Email:</span> <span>${item.email}</span></div>
+            <div class="detail-row"><span class="detail-label">Phone:</span> <span>${item.phone}</span></div>
             <div class="detail-row"><span class="detail-label">Full Description:</span> <p>${item.description}</p></div>
         </div>
     `;
