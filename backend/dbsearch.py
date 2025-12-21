@@ -1,0 +1,107 @@
+import psycopg2
+from psycopg2 import Error
+from typing import List
+import os
+from dotenv import load_dotenv
+load_dotenv()
+import logging
+
+from collections import defaultdict
+
+logger = logging.getLogger("uvicorn")
+
+from ai import aws_bedrock as gen_embedding
+
+def search_demand_database(text):
+
+    e = gen_embedding(text)
+    results = perform_search(e)
+
+    formatted_results = []
+
+    for r in results:
+
+        formatted_results.append({
+            "id":r[0],
+            "title":r[1],
+            "score":1 - r[6] / 2,
+            "stage":r[2],
+            "funder":r[3],
+            "closingDate":str(r[4]),
+            "value":str(r[5])
+        })
+
+    return formatted_results
+
+def perform_search(query_vector: List[float], k: int = 10):
+    """Performs a vector similarity search."""
+    
+    # Cosine distance operator is '<=>' in pgvector. 
+    # The ORDER BY clause ensures we get the nearest neighbors first.
+    sql_query = """
+    SELECT 
+        id,
+        title,
+        stage, 
+        funder,
+        closingdate,
+        value,
+        embedding <=> %s::vector AS distance
+    FROM 
+        demand_v0_beta_dev
+    ORDER BY 
+        distance ASC
+    LIMIT 
+        %s;
+    """
+    
+    connection = None
+    cursor = None
+
+    try:
+
+        logger.info("Attempting to connect to PostgreSQL...")
+        
+        # 2. Establish a connection with SSL requirement
+        conn = psycopg2.connect(
+            user=os.getenv("DEV_DB_USER"),
+            password=os.getenv("DEV_DB_PSWD"),
+            host=os.getenv("DEV_DB_HOST"),
+            port=os.getenv("DEV_DB_PORT"),
+            database=os.getenv("DEV_DB_NAME"),
+            sslmode='require'
+        )
+
+
+        with conn.cursor() as cur:
+            # Pass the query vector and k (limit) as parameters
+            cur.execute(sql_query, (query_vector, k))
+            results = cur.fetchall()
+            
+            return results
+
+    except (Exception, Error) as error:
+        logger.error(f"Error while connecting to PostgreSQL or executing query: {error}")
+
+        return None
+    
+
+def test_search():
+
+    TEST_TEXT = """
+  Please note this solicitation is not ready to be issued as of this date. The Embassy of the United States in Tokyo, Japan, will launch the solicitation on the SAM.gov website when it is available. The Government may award the Purchase Order based on the initial quotation without discussion. The resultant contract/Purchase Order will be firm fixed price.? The Government is planning a pre-quotation conference and the date for this conference will be in the solicitation. All contractors shall be registered in the SAM (System for Award Management) Database https://www.sam.gov prior to submitting a quotation pursuant to FAR provision 52.204-7. Therefore, prospective quoters are required to register prior to the submittal of quotations. Electronic Submission/Responses: This opportunity allows for electronic responses. Please submit your quote prior to the response date and time. Please ensure your email with your quote does not exceed 15MB, if it does then you might have to send more than one email."""
+
+
+    results = search_demand_database(TEST_TEXT)
+
+    for r in results:
+
+        print(r['score'],' : ',r["id"],' : ',r['closingDate'],' : ', r['title'])
+
+    return
+
+
+if __name__ == "__main__":
+
+
+    test_search()

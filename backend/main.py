@@ -1,8 +1,13 @@
+# uvicorn main:app --reload
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from fastapi.middleware.cors import CORSMiddleware
 import random
+import logging
+
+logger = logging.getLogger("uvicorn")
 
 app = FastAPI()
 
@@ -81,20 +86,24 @@ MOCK_DATA = [
 async def search_items(request: SearchRequest):
     response_data = []
     for group in request.groups:
+
+        #logger.info(f"{group.groupId}  :  {group.terms}")
+
+
         group_results_raw = random.sample(MOCK_DATA, k=random.randint(1, 3))
         
-        total_score_val = sum(item["score_val"] for item in group_results_raw)
+        total_score_val = 0.2
         avg_score = int(total_score_val / len(group_results_raw)) if group_results_raw else 0
         
         formatted_results = []
         for item in group_results_raw:
             formatted_results.append({
                 "id": item["id"],
-                "score": item["score"],
+                "score": 0.1,
                 "title": item["title"],
                 "stage": item["stage"],
                 "funder": item["funder"],
-                "closingDate": item["closingDate"],
+                "closingDate": item["closingdate"],
                 "value": item["value"]
             })
 
@@ -107,7 +116,9 @@ async def search_items(request: SearchRequest):
 
 @app.get("/details/{item_id}")
 async def get_details(item_id: int):
+
     result = next((item for item in MOCK_DATA if item["id"] == item_id), None)
+    
     if result:
         return result
     else:
