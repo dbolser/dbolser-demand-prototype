@@ -71,8 +71,6 @@ async def search_items(request: SearchRequest):
             else:
                 formatted_results = search_demand_database(search_text)
 
-
-
         else:
             formatted_results = search_demand_database(search_text_tested)
 
