@@ -8,6 +8,9 @@ import random
 import logging
 
 from dbsearch import search_demand_database,demand_database_record
+from pdbsearch import patent_database_record
+from utils import extract_patent_numbers
+
 
 logger = logging.getLogger("uvicorn")
 
@@ -42,7 +45,36 @@ async def search_items(request: SearchRequest):
     for group in request.groups:
 
         logger.info(f"{group.groupId}  :  {group.terms}")
-        formatted_results = search_demand_database(" ".join(group.terms))
+
+        #Test if contains lits of patents
+
+        search_text = " ".join(group.terms)
+        search_text_tested = extract_patent_numbers(search_text)
+
+        if isinstance(search_text_tested,list):
+            logger.info(f"Search Patents")
+            patents_metadata = []
+            for pn in search_text_tested:
+                metadata = patent_database_record(pn)
+                if metadata:
+                    patents_metadata.append(metadata)
+
+            logger.info(f"Patent Search: {len(patents_metadata)}")  
+
+
+            if len(patents_metadata) > 0:
+
+                search_string = ""
+                for metadata in patents_metadata:
+                    search_string =  search_string + metadata['metadata_publication_title'] + metadata['metadata_abstract'][0]
+                formatted_results = search_demand_database(search_string)
+            else:
+                formatted_results = search_demand_database(search_text)
+
+
+
+        else:
+            formatted_results = search_demand_database(search_text_tested)
 
         total_score = 0.0
         for r in formatted_results:
