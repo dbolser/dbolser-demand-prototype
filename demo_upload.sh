@@ -5,7 +5,7 @@ REMOTE_USER="ubuntu"
 REMOTE_HOST="demand" 
 
 REMOTE_DIR_1="/home/ubuntu/demand/backend/"  
-LOCAL_DIR="./backend/"  
+LOCAL_DIR_1="./backend/"  
 
 REMOTE_DIR_2="/home/ubuntu/demand/frontend/"  
 LOCAL_DIR_2="./frontend/"

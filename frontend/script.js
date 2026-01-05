@@ -1,5 +1,6 @@
 // --- 1. Configuration ---
-const API_BASE_URL = "http://127.0.0.1:8000";
+//const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "/api";
 let groupCounter = 0;
 
 // --- 2. Event Listeners ---

@@ -1,5 +1,5 @@
 # uvicorn main:app --reload
-
+import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
@@ -39,7 +39,7 @@ class ReportRequest(BaseModel):
 
 # --- Endpoints ---
 
-@app.post("/search")
+@app.post("/api/search")
 async def search_items(request: SearchRequest):
     response_data = []
     for group in request.groups:
@@ -86,7 +86,7 @@ async def search_items(request: SearchRequest):
         })
     return response_data
 
-@app.get("/details/{item_id}")
+@app.get("/api/details/{item_id}")
 async def get_details(item_id: int):
 
     result = demand_database_record(item_id)
@@ -97,7 +97,7 @@ async def get_details(item_id: int):
         raise HTTPException(status_code=404, detail="Item not found")
 
 # UPDATED: Returns only list of IDs
-@app.post("/report")
+@app.post("/api/report")
 async def generate_report(request: ReportRequest):
     print(f"Generating report for IDs: {request.selectedIds}")
     
@@ -106,3 +106,6 @@ async def generate_report(request: ReportRequest):
         "count": len(request.selectedIds),
         "ids": request.selectedIds
     }
+
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
