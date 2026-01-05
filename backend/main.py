@@ -1,8 +1,18 @@
+# uvicorn main:app --reload
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List
 from fastapi.middleware.cors import CORSMiddleware
 import random
+import logging
+
+from dbsearch import search_demand_database,demand_database_record
+from pdbsearch import patent_database_record
+from utils import extract_patent_numbers
+
+
+logger = logging.getLogger("uvicorn")
 
 app = FastAPI()
 
@@ -26,13 +36,6 @@ class SearchRequest(BaseModel):
 class ReportRequest(BaseModel):
     selectedIds: List[int]
 
-# --- Mock Database ---
-MOCK_DATA = [
-    { "id": 101, "score_val": 98, "score": "98%", "title": "Software License Renewal", "stage": "Discovery", "funder": "Internal Ops", "closingDate": "2023-12-01", "value": "$120,000", "description": "Renewal of enterprise wide software licenses...", "department": "IT", "owner": "John Doe" },
-    { "id": 102, "score_val": 85, "score": "85%", "title": "Office Furniture Supply", "stage": "Tender", "funder": "Facilities Grant", "closingDate": "2023-11-15", "value": "$45,000", "description": "Supply and delivery of ergonomic chairs...", "department": "Facilities", "owner": "Jane Smith" },
-    { "id": 103, "score_val": 72, "score": "72%", "title": "Security Services", "stage": "Evaluation", "funder": "Corp HQ", "closingDate": "2024-01-20", "value": "$200,000", "description": "24/7 onsite security personnel...", "department": "Operations", "owner": "Mike Ross" },
-    { "id": 104, "score_val": 60, "score": "60%", "title": "Catering Contract", "stage": "Awarded", "funder": "Staff Welfare", "closingDate": "2023-10-30", "value": "$15,000", "description": "Daily catering services...", "department": "HR", "owner": "Rachel Green" }
-]
 
 # --- Endpoints ---
 
@@ -40,33 +43,54 @@ MOCK_DATA = [
 async def search_items(request: SearchRequest):
     response_data = []
     for group in request.groups:
-        group_results_raw = random.sample(MOCK_DATA, k=random.randint(1, 3))
-        
-        total_score_val = sum(item["score_val"] for item in group_results_raw)
-        avg_score = int(total_score_val / len(group_results_raw)) if group_results_raw else 0
-        
-        formatted_results = []
-        for item in group_results_raw:
-            formatted_results.append({
-                "id": item["id"],
-                "score": item["score"],
-                "title": item["title"],
-                "stage": item["stage"],
-                "funder": item["funder"],
-                "closingDate": item["closingDate"],
-                "value": item["value"]
-            })
 
+        logger.info(f"{group.groupId}  :  {group.terms}")
+
+        #Test if contains lits of patents
+
+        search_text = " ".join(group.terms)
+        search_text_tested = extract_patent_numbers(search_text)
+
+        if isinstance(search_text_tested,list):
+            logger.info(f"Search Patents")
+            patents_metadata = []
+            for pn in search_text_tested:
+                metadata = patent_database_record(pn)
+                if metadata:
+                    patents_metadata.append(metadata)
+
+            logger.info(f"Patent Search: {len(patents_metadata)}")  
+
+
+            if len(patents_metadata) > 0:
+
+                search_string = ""
+                for metadata in patents_metadata:
+                    search_string =  search_string + metadata['metadata_publication_title'] + metadata['metadata_abstract'][0]
+                formatted_results = search_demand_database(search_string)
+            else:
+                formatted_results = search_demand_database(search_text)
+
+        else:
+            formatted_results = search_demand_database(search_text_tested)
+
+        total_score = 0.0
+        for r in formatted_results:
+            total_score = total_score + float(r['score'])
+        avg_score = total_score / len(formatted_results)
+   
         response_data.append({
             "groupId": group.groupId,
-            "groupScore": f"{avg_score}%",
+            "groupScore": avg_score,
             "results": formatted_results
         })
     return response_data
 
 @app.get("/details/{item_id}")
 async def get_details(item_id: int):
-    result = next((item for item in MOCK_DATA if item["id"] == item_id), None)
+
+    result = demand_database_record(item_id)
+    
     if result:
         return result
     else:

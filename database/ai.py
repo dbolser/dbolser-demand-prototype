@@ -1,6 +1,7 @@
 import boto3
 import os
 import json
+from pathlib import Path
 
 from dotenv import load_dotenv
 from botocore.exceptions import ClientError
@@ -18,7 +19,7 @@ os.environ['AWS_BEARER_TOKEN_BEDROCK'] = API_KEY
 BEDROCK_CLIENT = boto3.client(service_name='bedrock-runtime',region_name="us-east-1")
 
 MAX_TOKEN_LIMIT = 8192 
-CHAR_LIMIT = MAX_TOKEN_LIMIT * 3
+CHAR_LIMIT = int(MAX_TOKEN_LIMIT * 2.8)
 
 def aws_bedrock(input_text, 
                 model_id = "amazon.titan-embed-text-v1"):
@@ -84,10 +85,19 @@ def aws_bedrock_batch(input_text, id, model_id="amazon.titan-embed-text-v1"):
             "id": id,
             "e": embedding
         }
+    
+    except BEDROCK_CLIENT.exceptions.ValidationException as e:
+        error_msg = str(e)
+        if "too many input tokens" in error_msg.lower():
+            logging.error(f"Error processing ID {id}: {e}")
+            return None
+        else:
+            logging.error(f"Error processing ID {id}: {e}")
+            return None
 
-    except Exception as err:
+    except Exception as e:
         # Improved error handling for Bedrock ClientErrors
-        logging.error(f"Error processing ID {id}: {err}")
+        logging.error(f"Error processing ID {id}: {e}")
         return None
 
 
@@ -168,6 +178,15 @@ def multiple_no_ids():
 
     return
 
+def single_max_tokens():
+
+    file_path = Path("tests/fixtures/description_8719.txt")
+
+    content = file_path.read_text(encoding="utf-8")
+
+    e = aws_bedrock_batch(content,1)
+
+    return 
 
 if __name__ == "__main__":
-    multiple_no_ids()
+    single_max_tokens()

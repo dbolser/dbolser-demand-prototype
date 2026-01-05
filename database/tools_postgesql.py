@@ -56,10 +56,10 @@ def test_connection():
 
 #SBIR_AWARDS_DATA
 
-SQL_TABLE_NAME = "demand_v0_beta_dev"
+SQL_TABLE_NAME = "demand_v0_beta"
 
 SQL_QUERY_CREATE = """
-CREATE TABLE demand_v0_beta_dev (
+CREATE TABLE demand_v0_beta (
     id SERIAL PRIMARY KEY,
     uuid TEXT,
     title TEXT,
@@ -408,7 +408,7 @@ def delete_tables():
         
         db_manager.close()
 
-def generate_embeddings(N=100):
+def generate_embeddings(N=20000):
 
     db_manager = DatabaseManager()
 
