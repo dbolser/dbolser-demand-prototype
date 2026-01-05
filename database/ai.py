@@ -85,10 +85,19 @@ def aws_bedrock_batch(input_text, id, model_id="amazon.titan-embed-text-v1"):
             "id": id,
             "e": embedding
         }
+    
+    except BEDROCK_CLIENT.exceptions.ValidationException as e:
+        error_msg = str(e)
+        if "too many input tokens" in error_msg.lower():
+            logging.error(f"Error processing ID {id}: {e}")
+            return None
+        else:
+            logging.error(f"Error processing ID {id}: {e}")
+            return None
 
-    except Exception as err:
+    except Exception as e:
         # Improved error handling for Bedrock ClientErrors
-        logging.error(f"Error processing ID {id}: {err}")
+        logging.error(f"Error processing ID {id}: {e}")
         return None
 
 
