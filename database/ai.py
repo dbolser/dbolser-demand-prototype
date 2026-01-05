@@ -1,6 +1,7 @@
 import boto3
 import os
 import json
+from pathlib import Path
 
 from dotenv import load_dotenv
 from botocore.exceptions import ClientError
@@ -168,6 +169,15 @@ def multiple_no_ids():
 
     return
 
+def single_max_tokens():
+
+    file_path = Path("tests/fixtures/description_8719.txt")
+
+    content = file_path.read_text(encoding="utf-8")
+
+    e = aws_bedrock_batch(content,1)
+
+    return 
 
 if __name__ == "__main__":
-    multiple_no_ids()
+    single_max_tokens()
