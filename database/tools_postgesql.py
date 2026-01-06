@@ -9,6 +9,7 @@ import pandas as pd
 from sqlalchemy import create_engine
 from typing import List, Dict
 from pathlib import Path
+import time
 
 from ai import aws_bedrock as gen_embedding
 from ai import aws_bedrock_multiple as gen_embeddings
@@ -299,7 +300,7 @@ class DatabaseManager:
             return count_int
                     
         except psycopg2.Error as e:
-            self.conn.rollback()
+            #self.conn.rollback()
             logging.error(f"Error generating embeddings: {e}")
             return None
         
@@ -418,12 +419,21 @@ def generate_embeddings(N=20000):
         
         for i in range(0,N):
 
-            c = db_manager.embeddings_null_count(SQL_TABLE_NAME,
-                                        'description',
-                                        'embedding')
-            
+
+            for j in range(0,10):
+
+                c = db_manager.embeddings_null_count(SQL_TABLE_NAME,
+                                            'description',
+                                            'embedding')
+                
+                if c is not None:
+                    break
+
+                time.sleep(1)
+                
 
             if c > 0:
+
                 db_manager.generate_embeddings(SQL_TABLE_NAME,
                                             'description',
                                             'embedding')
