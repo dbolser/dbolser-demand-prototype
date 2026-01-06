@@ -307,7 +307,7 @@ class DatabaseManager:
     def generate_embeddings(self,table_name: str,
                             text_columnn:str,
                             embedding_column: str,
-                            limit: int = 50):
+                            limit: int = 20):
         
         if not self.conn:
             logging.error("No active connection. Cannot create table.")
@@ -425,7 +425,7 @@ def generate_embeddings(N=20000):
                 c = db_manager.embeddings_null_count(SQL_TABLE_NAME,
                                             'description',
                                             'embedding')
-                
+            
                 if c is not None:
                     break
 
@@ -438,12 +438,40 @@ def generate_embeddings(N=20000):
                                             'description',
                                             'embedding')
                 
+                
             else:
                 break
 
     finally:
         
         db_manager.close()
+
+def generate_embeddings_simple(N=20000):
+
+    db_manager = DatabaseManager()
+
+    try:
+        if not db_manager.connect():    
+            return
+        
+        for i in range(0,N):
+
+
+            db_manager.generate_embeddings(SQL_TABLE_NAME,'description','embedding')
+            time.sleep(1)
+
+            if i % 50 == 0:
+
+                c = db_manager.embeddings_null_count(SQL_TABLE_NAME,'description','embedding')
+
+                print(c)
+
+
+    finally:
+        
+        db_manager.close()
+
+    return 
 
 
 
@@ -461,7 +489,7 @@ if __name__ == "__main__":
     #load_csv_to_sql_with_pandas(SQL_TABLE_NAME,CSV_PATH,SQL_COLUMN_MAPPING)
 
     
-    generate_embeddings()
+    generate_embeddings_simple()
 
 
 
