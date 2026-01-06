@@ -307,7 +307,7 @@ class DatabaseManager:
     def generate_embeddings(self,table_name: str,
                             text_columnn:str,
                             embedding_column: str,
-                            limit: int = 20):
+                            limit: int = 50):
         
         if not self.conn:
             logging.error("No active connection. Cannot create table.")
