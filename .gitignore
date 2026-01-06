@@ -213,3 +213,4 @@ __marimo__/
 *.out
 /testdata/
 tmp.py
+notes.txt
