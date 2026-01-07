@@ -70,7 +70,7 @@ def demand_database_record(record_id):
                         phone,
                         link
                         FROM 
-                            demand_v0_beta 
+                            demand_v0_beta_dev 
                         WHERE 
                         id = %s;"""
 
@@ -105,7 +105,7 @@ def perform_search(query_vector: List[float], k: int = 10):
         value,
         embedding <=> %s::vector AS distance
     FROM 
-        demand_v0_beta
+        demand_v0_beta_dev
     ORDER BY 
         distance ASC
     LIMIT 

@@ -37,6 +37,12 @@ class ReportRequest(BaseModel):
     selectedIds: List[int]
 
 
+def dummy_reults():
+
+    formatted_results = []
+
+    return formatted_results
+
 # --- Endpoints ---
 
 @app.post("/api/search")
@@ -46,6 +52,8 @@ async def search_items(request: SearchRequest):
 
         logger.info(f"{group.groupId}  :  {group.terms}")
 
+        title = "Invention Description"
+
         #Test if contains lits of patents
 
         search_text = " ".join(group.terms)
@@ -53,8 +61,12 @@ async def search_items(request: SearchRequest):
 
         if isinstance(search_text_tested,list):
             logger.info(f"Search Patents")
+
+            title = "Patent(s): "
+
             patents_metadata = []
             for pn in search_text_tested:
+                title = title + pn + " "
                 metadata = patent_database_record(pn)
                 if metadata:
                     patents_metadata.append(metadata)
@@ -64,12 +76,14 @@ async def search_items(request: SearchRequest):
 
             if len(patents_metadata) > 0:
 
-                search_string = ""
+                search_text = ""
                 for metadata in patents_metadata:
-                    search_string =  search_string + metadata['metadata_publication_title'] + metadata['metadata_abstract'][0]
-                formatted_results = search_demand_database(search_string)
-            else:
+                    search_text =  search_text + metadata['metadata_publication_title'] + " : " + metadata['metadata_abstract'][0] + "\n\n"
                 formatted_results = search_demand_database(search_text)
+            else:
+
+                search_text = "Patent not found in DB."
+                formatted_results = dummy_reults()
 
         else:
             formatted_results = search_demand_database(search_text_tested)
@@ -77,13 +91,21 @@ async def search_items(request: SearchRequest):
         total_score = 0.0
         for r in formatted_results:
             total_score = total_score + float(r['score'])
-        avg_score = total_score / len(formatted_results)
+
+        if len(formatted_results) == 0:
+            avg_score = 0
+        else:
+            avg_score = total_score / len(formatted_results)
    
         response_data.append({
             "groupId": group.groupId,
+            "groupTitle":title,
+            "groupAbstract":search_text,
             "groupScore": avg_score,
             "results": formatted_results
         })
+
+
     return response_data
 
 @app.get("/api/details/{item_id}")

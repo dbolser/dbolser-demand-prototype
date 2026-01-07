@@ -107,7 +107,8 @@ function renderResultTables(groupsData) {
     groupsData.forEach(group => {
         const card = document.createElement('div');
         card.className = 'result-table-card';
-        const title = group.groupId.replace('-', ' ').toUpperCase();
+        const title = group.groupId.replace('-', ' ').toUpperCase() + " : " + group.groupTitle;
+        const abstract = group.groupAbstract;
 
         const html = `
             <div class="table-title-row">
@@ -116,6 +117,13 @@ function renderResultTables(groupsData) {
                     Total Score: ${group.groupScore.toFixed(2)}
                 </span>
             </div>
+            <div class="table-title-row">
+            <span style="color:#333;">${abstract}</span>
+            </div>
+
+
+
+
             <div class="table-scroll-area">
                 <table>
                     <thead>
