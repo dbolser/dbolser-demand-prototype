@@ -40,7 +40,7 @@ def demand_database_record(record_id):
 
     try:
 
-        logger.info("Attempting to connect to PostgreSQL...")
+        logger.info("Demand DB : Connect")
 
         # Connect to your PostgreSQL database
         conn = psycopg2.connect(
@@ -52,6 +52,8 @@ def demand_database_record(record_id):
                 sslmode='require'
             )
         cursor = conn.cursor(cursor_factory=RealDictCursor)
+
+        logger.info("Demand DB : Retrieve Record")
 
         # SQL query using %s as the placeholder
         sql_query = """SELECT
@@ -115,7 +117,8 @@ def perform_search(query_vector: List[float], k: int = 10):
 
     try:
 
-        logger.info("Attempting to connect to PostgreSQL...")
+
+        logger.info("Demand DB : Connect")
         
         # 2. Establish a connection with SSL requirement
         conn = psycopg2.connect(
@@ -127,19 +130,24 @@ def perform_search(query_vector: List[float], k: int = 10):
             sslmode='require'
         )
 
+        logger.info("Demand DB : Search Starterd")
 
         with conn.cursor() as cur:
             # Pass the query vector and k (limit) as parameters
             cur.execute(sql_query, (query_vector, k))
             results = cur.fetchall()
-            
-            return results
 
+            return results
+        
+        logger.info("Demand DB : Search Complete")
+        
     except (Exception, Error) as error:
         logger.error(f"Error while connecting to PostgreSQL or executing query: {error}")
 
         return None
     
+
+# Test and development functions
 
 def test_search():
 
@@ -155,11 +163,9 @@ def test_search():
 
     return
 
-
 def test_record():
 
     record = demand_database_record(1)
-
 
     print(record)
 
@@ -167,4 +173,4 @@ def test_record():
 if __name__ == "__main__":
 
 
-    test_record()
+    test_search()

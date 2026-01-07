@@ -18,7 +18,7 @@ def patent_database_record(patent_number):
 
     try:
 
-        logger.info("Attempting to connect to PostgreSQL...")
+        logger.info("Patent DB : Connect")
 
         # Connect to your PostgreSQL database
         conn = psycopg2.connect(
@@ -30,6 +30,8 @@ def patent_database_record(patent_number):
                 sslmode='require'
             )
         cursor = conn.cursor(cursor_factory=RealDictCursor)
+
+        logger.info("Patent DB : Rertieve")
 
         # SQL query using %s as the placeholder
         sql_query = """SELECT

@@ -18,7 +18,7 @@ os.environ['AWS_BEARER_TOKEN_BEDROCK'] = API_KEY
 BEDROCK_CLIENT = boto3.client(service_name='bedrock-runtime',region_name="us-east-1")
 
 MAX_TOKEN_LIMIT = 8192 
-CHAR_LIMIT = MAX_TOKEN_LIMIT * 3
+CHAR_LIMIT = int(MAX_TOKEN_LIMIT * 2.8)
 
 def aws_bedrock(input_text, 
                 model_id = "amazon.titan-embed-text-v1"):
