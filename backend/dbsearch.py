@@ -13,6 +13,8 @@ logger = logging.getLogger("uvicorn")
 
 from ai import aws_bedrock as gen_embedding
 
+DB_TABLE = "demand_v0_beta"
+
 def search_demand_database(text):
 
     e = gen_embedding(text)
@@ -34,7 +36,7 @@ def search_demand_database(text):
 
     return formatted_results
 
-def demand_database_record(record_id):
+def demand_database_record(record_id,table=DB_TABLE):
 
     conn = None
 
@@ -56,7 +58,7 @@ def demand_database_record(record_id):
         logger.info("Demand DB : Retrieve Record")
 
         # SQL query using %s as the placeholder
-        sql_query = """SELECT
+        sql_query = f"""SELECT
                         id,
                         uuid,
                         title,
@@ -70,7 +72,7 @@ def demand_database_record(record_id):
                         phone,
                         link
                         FROM 
-                            demand_v0_beta_dev 
+                            {table} 
                         WHERE 
                         id = %s;"""
 
@@ -90,12 +92,12 @@ def demand_database_record(record_id):
             conn.close()
 
 
-def perform_search(query_vector: List[float], k: int = 10):
+def perform_search(query_vector: List[float], k: int = 10,table=DB_TABLE):
     """Performs a vector similarity search."""
     
     # Cosine distance operator is '<=>' in pgvector. 
     # The ORDER BY clause ensures we get the nearest neighbors first.
-    sql_query = """
+    sql_query = f"""
     SELECT 
         id,
         title,
@@ -105,7 +107,7 @@ def perform_search(query_vector: List[float], k: int = 10):
         value,
         embedding <=> %s::vector AS distance
     FROM 
-        demand_v0_beta_dev
+        {table}
     ORDER BY 
         distance ASC
     LIMIT 
