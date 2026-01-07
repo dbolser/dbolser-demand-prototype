@@ -120,10 +120,6 @@ function renderResultTables(groupsData) {
             <div class="table-title-row">
             <span style="color:#333;">${abstract}</span>
             </div>
-
-
-
-
             <div class="table-scroll-area">
                 <table>
                     <thead>
