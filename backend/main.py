@@ -32,6 +32,7 @@ class GroupInput(BaseModel):
 
 class SearchRequest(BaseModel):
     groups: List[GroupInput]
+    searchType: str = 'invention'  # 'patent' or 'invention'
 
 class ReportRequest(BaseModel):
     selectedIds: List[int]
@@ -48,19 +49,19 @@ def dummy_reults():
 @app.post("/api/search")
 async def search_items(request: SearchRequest):
     response_data = []
+
+    logger.info(f"Search Type: {request.searchType}")
+
     for group in request.groups:
 
         logger.info(f"{group.groupId}  :  {group.terms}")
 
         title = "Invention Description"
-
-        #Test if contains lits of patents
-
         search_text = " ".join(group.terms)
-        search_text_tested = extract_patent_numbers(search_text)
 
-        if isinstance(search_text_tested,list):
-            logger.info(f"Search Patents")
+        # If search type is 'patent', try to extract patent numbers and search patents first
+        if request.searchType == 'patent':
+            search_text_tested = extract_patent_numbers(search_text)
 
             title = "Patent(s): "
 
@@ -71,22 +72,20 @@ async def search_items(request: SearchRequest):
                 if metadata:
                     patents_metadata.append(metadata)
 
-            logger.info(f"Patent Search: {len(patents_metadata)}")  
-
+            logger.info(f"Patent Search: {len(patents_metadata)}")
 
             if len(patents_metadata) > 0:
-
                 search_text = ""
                 for metadata in patents_metadata:
-                    search_text =  search_text + metadata['metadata_publication_title'] + " : " + metadata['metadata_abstract'][0] + "\n\n"
+                    search_text = search_text + metadata['metadata_publication_title'] + " : " + metadata['metadata_abstract'][0] + "\n\n"
                 formatted_results = search_demand_database(search_text)
             else:
-
                 search_text = "Patent not found in DB."
                 formatted_results = dummy_reults()
 
         else:
-            formatted_results = search_demand_database(search_text_tested)
+            # For 'invention' search type, go directly to demand database
+            formatted_results = search_demand_database(search_text)
 
         total_score = 0.0
         for r in formatted_results:

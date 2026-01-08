@@ -2,6 +2,7 @@
 const API_BASE_URL = "http://127.0.0.1:8000/api";
 //const API_BASE_URL = "/api";
 let groupCounter = 0;
+let searchType = 'patent'; // Default to patent
 
 // --- 2. Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,6 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-search').addEventListener('click', performSearch);
     document.getElementById('btn-report').addEventListener('click', generateReport);
 
+    // Search type selector event listeners
+    document.getElementById('btn-type-patent').addEventListener('click', function() {
+        setSearchType('patent');
+    });
+    document.getElementById('btn-type-invention').addEventListener('click', function() {
+        setSearchType('invention');
+    });
+
     document.getElementById('results-wrapper').addEventListener('click', function(e) {
         if (e.target && e.target.classList.contains('btn-view')) {
             const id = e.target.getAttribute('data-id');
@@ -18,6 +27,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+function setSearchType(type) {
+    searchType = type;
+    document.querySelectorAll('.btn-type').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-type="${type}"]`).classList.add('active');
+}
 
 // --- 3. UI Logic: Groups ---
 function addGroup() {
@@ -83,7 +100,7 @@ async function performSearch() {
         const response = await fetch(`${API_BASE_URL}/search`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ groups: payload })
+            body: JSON.stringify({ groups: payload, searchType: searchType })
         });
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
         const data = await response.json();

@@ -153,7 +153,39 @@ textarea.search-term {
 /* --- Components --- */
 h2 { margin-top: 0; color: #333; font-size: 1.2rem; }
 
-.controls { margin-bottom: 20px; display: flex; gap: 10px; }
+.controls { margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.search-type-selector {
+    display: flex;
+    gap: 5px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 2px;
+    background-color: #f8f9fa;
+}
+
+.btn-type {
+    background-color: transparent;
+    color: #666;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-radius: 3px;
+    transition: all 0.2s;
+}
+
+.btn-type:hover {
+    background-color: #e9ecef;
+    color: #333;
+}
+
+.btn-type.active {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-type.active:hover {
+    background-color: #0069d9;
+}
 
 button {
     padding: 8px 16px;
