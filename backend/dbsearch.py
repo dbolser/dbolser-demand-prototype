@@ -139,10 +139,9 @@ def perform_search(query_vector: List[float], k: int = 10,table=DB_TABLE):
             cur.execute(sql_query, (query_vector, k))
             results = cur.fetchall()
 
+            logger.info("Demand DB : Search Complete")
             return results
         
-            return results
-        logger.info("Demand DB : Search Complete")
         
     except (Exception, Error) as error:
         logger.error(f"Error while connecting to PostgreSQL or executing query: {error}")
