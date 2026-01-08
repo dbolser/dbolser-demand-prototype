@@ -28,7 +28,7 @@ app.add_middleware(
 
 class GroupInput(BaseModel):
     groupId: str
-    terms: List[str]
+    text: str
 
 class SearchRequest(BaseModel):
     groups: List[GroupInput]
@@ -54,10 +54,10 @@ async def search_items(request: SearchRequest):
 
     for group in request.groups:
 
-        logger.info(f"{group.groupId}  :  {group.terms}")
+        logger.info(f"{group.groupId}  :  {group.text}")
 
         title = "Invention Description"
-        search_text = " ".join(group.terms)
+        search_text = group.text
 
         # If search type is 'patent', try to extract patent numbers and search patents first
         if request.searchType == 'patent':

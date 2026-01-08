@@ -42,15 +42,14 @@ function addGroup() {
     const container = document.getElementById('groups-container');
     const groupCard = document.createElement('div');
     groupCard.className = 'group-card';
-    groupCard.setAttribute('data-group-id', `group-${groupCounter}`);
-    
+    groupCard.setAttribute('data-group-id', `invention-${groupCounter}`);
+
     const header = document.createElement('div');
     header.className = 'group-header';
     header.innerHTML = `
-        <span class="group-title">Group ${groupCounter}</span>
-        <button class="btn-add-text" onclick="addInputToGroup(this)">+ Text</button>
+        <span class="group-title">Invention ${groupCounter}</span>
     `;
-    
+
     const inputsContainer = document.createElement('div');
     inputsContainer.className = 'group-inputs';
     inputsContainer.appendChild(createInputDiv());
@@ -58,12 +57,6 @@ function addGroup() {
     groupCard.appendChild(header);
     groupCard.appendChild(inputsContainer);
     container.appendChild(groupCard);
-}
-
-function addInputToGroup(btn) {
-    const groupCard = btn.closest('.group-card');
-    const inputsContainer = groupCard.querySelector('.group-inputs');
-    inputsContainer.appendChild(createInputDiv());
 }
 
 function createInputDiv() {
@@ -83,9 +76,9 @@ async function performSearch() {
 
     groupCards.forEach(card => {
         const groupId = card.getAttribute('data-group-id');
-        const inputs = card.querySelectorAll('textarea.search-term');
-        const terms = Array.from(inputs).map(i => i.value).filter(v => v.trim() !== "");
-        if (terms.length > 0) payload.push({ groupId: groupId, terms: terms });
+        const textarea = card.querySelector('textarea.search-term');
+        const text = textarea.value.trim();
+        if (text !== "") payload.push({ groupId: groupId, text: text });
     });
 
     if(payload.length === 0) {
