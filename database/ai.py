@@ -180,7 +180,7 @@ def multiple_no_ids():
 
 def single_max_tokens():
 
-    file_path = Path("tests/fixtures/description_8719.txt")
+    file_path = Path("tests/fixtures/description_9446.txt")
 
     content = file_path.read_text(encoding="utf-8")
 

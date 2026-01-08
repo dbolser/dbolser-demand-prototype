@@ -1,7 +1,8 @@
 // --- 1. Configuration ---
-//const API_BASE_URL = "http://127.0.0.1:8000/api";
-const API_BASE_URL = "/api";
+const API_BASE_URL = "http://127.0.0.1:8000/api";
+//const API_BASE_URL = "/api";
 let groupCounter = 0;
+let searchType = 'patent'; // Default to patent
 
 // --- 2. Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -11,6 +12,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-search').addEventListener('click', performSearch);
     document.getElementById('btn-report').addEventListener('click', generateReport);
 
+    // Search type selector event listeners
+    document.getElementById('btn-type-patent').addEventListener('click', function() {
+        setSearchType('patent');
+    });
+    document.getElementById('btn-type-invention').addEventListener('click', function() {
+        setSearchType('invention');
+    });
+
     document.getElementById('results-wrapper').addEventListener('click', function(e) {
         if (e.target && e.target.classList.contains('btn-view')) {
             const id = e.target.getAttribute('data-id');
@@ -19,21 +28,28 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+function setSearchType(type) {
+    searchType = type;
+    document.querySelectorAll('.btn-type').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-type="${type}"]`).classList.add('active');
+}
+
 // --- 3. UI Logic: Groups ---
 function addGroup() {
     groupCounter++;
     const container = document.getElementById('groups-container');
     const groupCard = document.createElement('div');
     groupCard.className = 'group-card';
-    groupCard.setAttribute('data-group-id', `group-${groupCounter}`);
-    
+    groupCard.setAttribute('data-group-id', `invention-${groupCounter}`);
+
     const header = document.createElement('div');
     header.className = 'group-header';
     header.innerHTML = `
-        <span class="group-title">Group ${groupCounter}</span>
-        <button class="btn-add-text" onclick="addInputToGroup(this)">+ Text</button>
+        <span class="group-title">Invention ${groupCounter}</span>
     `;
-    
+
     const inputsContainer = document.createElement('div');
     inputsContainer.className = 'group-inputs';
     inputsContainer.appendChild(createInputDiv());
@@ -41,12 +57,6 @@ function addGroup() {
     groupCard.appendChild(header);
     groupCard.appendChild(inputsContainer);
     container.appendChild(groupCard);
-}
-
-function addInputToGroup(btn) {
-    const groupCard = btn.closest('.group-card');
-    const inputsContainer = groupCard.querySelector('.group-inputs');
-    inputsContainer.appendChild(createInputDiv());
 }
 
 function createInputDiv() {
@@ -66,9 +76,9 @@ async function performSearch() {
 
     groupCards.forEach(card => {
         const groupId = card.getAttribute('data-group-id');
-        const inputs = card.querySelectorAll('textarea.search-term');
-        const terms = Array.from(inputs).map(i => i.value).filter(v => v.trim() !== "");
-        if (terms.length > 0) payload.push({ groupId: groupId, terms: terms });
+        const textarea = card.querySelector('textarea.search-term');
+        const text = textarea.value.trim();
+        if (text !== "") payload.push({ groupId: groupId, text: text });
     });
 
     if(payload.length === 0) {
@@ -83,7 +93,7 @@ async function performSearch() {
         const response = await fetch(`${API_BASE_URL}/search`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ groups: payload })
+            body: JSON.stringify({ groups: payload, searchType: searchType })
         });
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
         const data = await response.json();
@@ -107,7 +117,8 @@ function renderResultTables(groupsData) {
     groupsData.forEach(group => {
         const card = document.createElement('div');
         card.className = 'result-table-card';
-        const title = group.groupId.replace('-', ' ').toUpperCase();
+        const title = group.groupId.replace('-', ' ').toUpperCase() + " : " + group.groupTitle;
+        const abstract = group.groupAbstract;
 
         const html = `
             <div class="table-title-row">
@@ -115,6 +126,9 @@ function renderResultTables(groupsData) {
                 <span style="font-weight:bold; color:green; background:#e8f5e9; padding:4px 8px; border-radius:4px;">
                     Total Score: ${group.groupScore.toFixed(2)}
                 </span>
+            </div>
+            <div class="table-title-row">
+            <span style="color:#333;">${abstract}</span>
             </div>
             <div class="table-scroll-area">
                 <table>

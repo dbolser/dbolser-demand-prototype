@@ -13,6 +13,8 @@ logger = logging.getLogger("uvicorn")
 
 from ai import aws_bedrock as gen_embedding
 
+DB_TABLE = "demand_v0_beta"
+
 def search_demand_database(text):
 
     e = gen_embedding(text)
@@ -34,13 +36,13 @@ def search_demand_database(text):
 
     return formatted_results
 
-def demand_database_record(record_id):
+def demand_database_record(record_id,table=DB_TABLE):
 
     conn = None
 
     try:
 
-        logger.info("Attempting to connect to PostgreSQL...")
+        logger.info("Demand DB : Connect")
 
         # Connect to your PostgreSQL database
         conn = psycopg2.connect(
@@ -53,8 +55,10 @@ def demand_database_record(record_id):
             )
         cursor = conn.cursor(cursor_factory=RealDictCursor)
 
+        logger.info("Demand DB : Retrieve Record")
+
         # SQL query using %s as the placeholder
-        sql_query = """SELECT
+        sql_query = f"""SELECT
                         id,
                         uuid,
                         title,
@@ -68,7 +72,7 @@ def demand_database_record(record_id):
                         phone,
                         link
                         FROM 
-                            demand_v0_beta 
+                            {table} 
                         WHERE 
                         id = %s;"""
 
@@ -88,12 +92,12 @@ def demand_database_record(record_id):
             conn.close()
 
 
-def perform_search(query_vector: List[float], k: int = 10):
+def perform_search(query_vector: List[float], k: int = 10,table=DB_TABLE):
     """Performs a vector similarity search."""
     
     # Cosine distance operator is '<=>' in pgvector. 
     # The ORDER BY clause ensures we get the nearest neighbors first.
-    sql_query = """
+    sql_query = f"""
     SELECT 
         id,
         title,
@@ -103,7 +107,7 @@ def perform_search(query_vector: List[float], k: int = 10):
         value,
         embedding <=> %s::vector AS distance
     FROM 
-        demand_v0_beta
+        {table}
     ORDER BY 
         distance ASC
     LIMIT 
@@ -115,7 +119,8 @@ def perform_search(query_vector: List[float], k: int = 10):
 
     try:
 
-        logger.info("Attempting to connect to PostgreSQL...")
+
+        logger.info("Demand DB : Connect")
         
         # 2. Establish a connection with SSL requirement
         conn = psycopg2.connect(
@@ -127,19 +132,25 @@ def perform_search(query_vector: List[float], k: int = 10):
             sslmode='require'
         )
 
+        logger.info("Demand DB : Search Starterd")
 
         with conn.cursor() as cur:
             # Pass the query vector and k (limit) as parameters
             cur.execute(sql_query, (query_vector, k))
             results = cur.fetchall()
-            
-            return results
 
+            return results
+        
+            return results
+        logger.info("Demand DB : Search Complete")
+        
     except (Exception, Error) as error:
         logger.error(f"Error while connecting to PostgreSQL or executing query: {error}")
 
         return None
     
+
+# Test and development functions
 
 def test_search():
 
@@ -155,11 +166,9 @@ def test_search():
 
     return
 
-
 def test_record():
 
     record = demand_database_record(1)
-
 
     print(record)
 
@@ -167,4 +176,4 @@ def test_record():
 if __name__ == "__main__":
 
 
-    test_record()
+    test_search()
