@@ -141,6 +141,7 @@ def perform_search(query_vector: List[float], k: int = 10,table=DB_TABLE):
 
             return results
         
+            return results
         logger.info("Demand DB : Search Complete")
         
     except (Exception, Error) as error:
