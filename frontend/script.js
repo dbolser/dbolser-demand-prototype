@@ -87,6 +87,9 @@ async function performSearch() {
         return;
     }
 
+    // Collect selected datasources
+    const selectedDatasources = getSelectedDatasources();
+
     const wrapper = document.getElementById('results-wrapper');
     wrapper.innerHTML = `<p class="empty-state">Loading results...</p>`;
 
@@ -94,7 +97,11 @@ async function performSearch() {
         const response = await fetch(`${API_BASE_URL}/search`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ groups: payload, searchType: searchType })
+            body: JSON.stringify({
+                groups: payload,
+                searchType: searchType,
+                datasources: selectedDatasources
+            })
         });
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
         const data = await response.json();
@@ -103,6 +110,11 @@ async function performSearch() {
         console.error("Search failed:", error);
         wrapper.innerHTML = `<p style="color:red;">Error connecting to server.</p>`;
     }
+}
+
+function getSelectedDatasources() {
+    const checkboxes = document.querySelectorAll('.datasource-checkbox:checked');
+    return Array.from(checkboxes).map(cb => cb.value);
 }
 
 // --- 5. Rendering Tables ---

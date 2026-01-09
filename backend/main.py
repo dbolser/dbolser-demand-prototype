@@ -33,6 +33,7 @@ class GroupInput(BaseModel):
 class SearchRequest(BaseModel):
     groups: List[GroupInput]
     searchType: str = 'invention'  # 'patent' or 'invention'
+    datasources: List[str] = []  # List of selected datasource IDs
 
 class ReportRequest(BaseModel):
     selectedIds: List[int]
@@ -51,6 +52,7 @@ async def search_items(request: SearchRequest):
     response_data = []
 
     logger.info(f"Search Type: {request.searchType}")
+    logger.info(f"Selected Datasources: {request.datasources}")
 
     for group in request.groups:
 
@@ -132,9 +134,9 @@ async def generate_report(request: ReportRequest):
 async def get_datasources():
     """Returns list of available datasources"""
     datasources = [
-        {"id": "demand_db", "name": "Demand Database", "enabled": True},
-        {"id": "patent_db", "name": "Patent Database", "enabled": True},
-        {"id": "research_db", "name": "Research Database", "enabled": False}
+        {"id": "usa_sbir", "name": "USA - SBIR Database", "enabled": True},
+        {"id": "usa_grants", "name": "USA - Grants Database", "enabled": True},
+        {"id": "usa_contracts", "name": "USA - Contracts Database", "enabled": True}
     ]
     return datasources
 
