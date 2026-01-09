@@ -66,11 +66,11 @@ async def search_items(request: SearchRequest):
             title = "Patent(s): "
 
             patents_metadata = []
-            for pn in search_text_tested:
-                title = title + pn + " "
-                metadata = patent_database_record(pn)
-                if metadata:
-                    patents_metadata.append(metadata)
+            pn = search_text_tested[0]
+            title = title + pn + " "
+            metadata = patent_database_record(pn)
+            if metadata:
+                patents_metadata.append(metadata)
 
             logger.info(f"Patent Search: {len(patents_metadata)}")
 
