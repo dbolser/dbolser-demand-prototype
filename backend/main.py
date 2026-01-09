@@ -121,12 +121,22 @@ async def get_details(item_id: int):
 @app.post("/api/report")
 async def generate_report(request: ReportRequest):
     print(f"Generating report for IDs: {request.selectedIds}")
-    
+
     return {
         "reportTitle": "Report",
         "count": len(request.selectedIds),
         "ids": request.selectedIds
     }
+
+@app.get("/api/datasources")
+async def get_datasources():
+    """Returns list of available datasources"""
+    datasources = [
+        {"id": "demand_db", "name": "Demand Database", "enabled": True},
+        {"id": "patent_db", "name": "Patent Database", "enabled": True},
+        {"id": "research_db", "name": "Research Database", "enabled": False}
+    ]
+    return datasources
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)

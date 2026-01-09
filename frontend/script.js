@@ -7,6 +7,7 @@ let searchType = 'patent'; // Default to patent
 // --- 2. Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
     addGroup();
+    fetchDatasources();
 
     document.getElementById('btn-add-group').addEventListener('click', addGroup);
     document.getElementById('btn-search').addEventListener('click', performSearch);
@@ -267,4 +268,44 @@ function renderDetails(item) {
             <div class="detail-row"><span class="detail-label">Full Description:</span> <p>${item.description}</p></div>
         </div>
     `;
+}
+
+// --- 8. Datasources Logic ---
+async function fetchDatasources() {
+    const container = document.getElementById('datasource-checkboxes');
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/datasources`);
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
+        const datasources = await response.json();
+        renderDatasources(datasources);
+    } catch (error) {
+        console.error("Failed to fetch datasources:", error);
+        container.innerHTML = `<p style="color:red;">Error loading datasources.</p>`;
+    }
+}
+
+function renderDatasources(datasources) {
+    const container = document.getElementById('datasource-checkboxes');
+    container.innerHTML = '';
+
+    datasources.forEach(source => {
+        const checkboxWrapper = document.createElement('div');
+        checkboxWrapper.className = 'datasource-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = `datasource-${source.id}`;
+        checkbox.value = source.id;
+        checkbox.checked = source.enabled;
+        checkbox.className = 'datasource-checkbox';
+
+        const label = document.createElement('label');
+        label.htmlFor = `datasource-${source.id}`;
+        label.textContent = source.name;
+
+        checkboxWrapper.appendChild(checkbox);
+        checkboxWrapper.appendChild(label);
+        container.appendChild(checkboxWrapper);
+    });
 }
