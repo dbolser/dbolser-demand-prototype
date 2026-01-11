@@ -7,6 +7,7 @@ let searchType = 'patent'; // Default to patent
 // --- 2. Event Listeners ---
 document.addEventListener('DOMContentLoaded', () => {
     addGroup();
+    fetchDatasources();
 
     document.getElementById('btn-add-group').addEventListener('click', addGroup);
     document.getElementById('btn-search').addEventListener('click', performSearch);
@@ -23,7 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('results-wrapper').addEventListener('click', function(e) {
         if (e.target && e.target.classList.contains('btn-view')) {
             const id = e.target.getAttribute('data-id');
-            fetchDetails(id);
+            const table = e.target.getAttribute('data-table');
+            fetchDetails(id, table);
         }
     });
 });
@@ -86,6 +88,9 @@ async function performSearch() {
         return;
     }
 
+    // Collect selected datasources
+    const selectedDatasources = getSelectedDatasources();
+
     const wrapper = document.getElementById('results-wrapper');
     wrapper.innerHTML = `<p class="empty-state">Loading results...</p>`;
 
@@ -93,7 +98,11 @@ async function performSearch() {
         const response = await fetch(`${API_BASE_URL}/search`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ groups: payload, searchType: searchType })
+            body: JSON.stringify({
+                groups: payload,
+                searchType: searchType,
+                datasources: selectedDatasources
+            })
         });
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
         const data = await response.json();
@@ -104,10 +113,15 @@ async function performSearch() {
     }
 }
 
+function getSelectedDatasources() {
+    const checkboxes = document.querySelectorAll('.datasource-checkbox:checked');
+    return Array.from(checkboxes).map(cb => cb.value);
+}
+
 // --- 5. Rendering Tables ---
 function renderResultTables(groupsData) {
     const wrapper = document.getElementById('results-wrapper');
-    wrapper.innerHTML = ''; 
+    wrapper.innerHTML = '';
 
     if (groupsData.length === 0) {
         wrapper.innerHTML = `<p class="empty-state">No results found.</p>`;
@@ -119,6 +133,45 @@ function renderResultTables(groupsData) {
         card.className = 'result-table-card';
         const title = group.groupId.replace('-', ' ').toUpperCase() + " : " + group.groupTitle;
         const abstract = group.groupAbstract;
+
+        // Group results by datasource (tablecode)
+        const resultsByDatasource = {};
+        group.results.forEach(item => {
+            if (!resultsByDatasource[item.tablename]) {
+                resultsByDatasource[item.tablename] = [];
+            }
+            resultsByDatasource[item.tablename].push(item);
+        });
+
+        // Build table rows with datasource headings
+        let tableRows = '';
+        Object.keys(resultsByDatasource).forEach(datasource => {
+            // Add datasource heading row
+            tableRows += `
+                <tr class="datasource-heading">
+                    <td colspan="8" style="background:#f5f5f5; font-weight:bold; padding:12px 8px; color:#555; border-top:2px solid #ddd;">
+                        ${datasource}
+                    </td>
+                </tr>
+            `;
+            // Add data rows for this datasource
+            resultsByDatasource[datasource].forEach(item => {
+                tableRows += `
+                    <tr>
+                        <td>${item.score.toFixed(2)}</td>
+                        <td><strong>${item.title}</strong></td>
+                        <td>${item.stage}</td>
+                        <td>${item.funder}</td>
+                        <td>${item.value}</td>
+                        <td>${item.closingDate}</td>
+                        <td><button class="btn-view" data-id="${item.id}" data-table="${item.table}">View</button></td>
+                        <td style="text-align:center;">
+                            <input type="checkbox" class="report-check" value="${item.id}" data-table="${item.table}">
+                        </td>
+                    </tr>
+                `;
+            });
+        });
 
         const html = `
             <div class="table-title-row">
@@ -145,20 +198,7 @@ function renderResultTables(groupsData) {
                         </tr>
                     </thead>
                     <tbody>
-                        ${group.results.map(item => `
-                            <tr>
-                                <td>${item.score.toFixed(2)}</td>
-                                <td><strong>${item.title}</strong></td>
-                                <td>${item.stage}</td>
-                                <td>${item.funder}</td>
-                                <td>${item.value}</td>
-                                <td>${item.closingDate}</td>  
-                                <td><button class="btn-view" data-id="${item.id}">View</button></td>
-                                <td style="text-align:center;">
-                                    <input type="checkbox" class="report-check" value="${item.id}">
-                                </td>
-                            </tr>
-                        `).join('')}
+                        ${tableRows}
                     </tbody>
                 </table>
             </div>
@@ -172,14 +212,17 @@ function renderResultTables(groupsData) {
 
 async function generateReport() {
     const checkedBoxes = document.querySelectorAll('.report-check:checked');
-    
+
     if (checkedBoxes.length === 0) {
         alert("No items selected.");
         return;
     }
 
-    const selectedIds = Array.from(checkedBoxes).map(box => parseInt(box.value));
-    
+    const selectedItems = Array.from(checkedBoxes).map(box => ({
+        id: parseInt(box.value),
+        table: box.getAttribute('data-table')
+    }));
+
     const detailsContainer = document.getElementById('details-container');
     detailsContainer.innerHTML = '<p class="empty-state">Generating report...</p>';
 
@@ -187,7 +230,7 @@ async function generateReport() {
         const response = await fetch(`${API_BASE_URL}/report`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ selectedIds: selectedIds })
+            body: JSON.stringify({ selectedItems: selectedItems })
         });
 
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
@@ -203,23 +246,23 @@ async function generateReport() {
 
 function renderReportView(data) {
     const container = document.getElementById('details-container');
-    
+
     let html = `
         <div style="padding-bottom: 20px; border-bottom: 2px solid #eee; margin-bottom: 20px;">
             <h2 style="margin-bottom:5px;">${data.reportTitle}</h2>
             <p><strong>Total Items Selected:</strong> ${data.count}</p>
         </div>
-        
+
         <div class="report-list-container">
-            <h4 style="color:#555; margin-bottom:10px;">Selected IDs:</h4>
+            <h4 style="color:#555; margin-bottom:10px;">Selected Items:</h4>
             <ul style="list-style-type: none; padding: 0;">
     `;
 
-    // Loop through IDs and list them
-    data.ids.forEach(id => {
+    // Loop through items and list them
+    data.items.forEach(item => {
         html += `
             <li style="padding: 8px; border-bottom: 1px solid #eee; font-family: monospace; font-size: 1.1rem;">
-                ID: <strong>${id}</strong>
+                ID: <strong>${item.id}</strong> | Table: <strong>${item.table}</strong>
             </li>
         `;
     });
@@ -233,12 +276,12 @@ function renderReportView(data) {
 }
 
 // --- 7. Details Logic ---
-async function fetchDetails(id) {
+async function fetchDetails(id, table) {
     const container = document.getElementById('details-container');
     container.innerHTML = '<p class="empty-state">Loading details...</p>';
 
     try {
-        const response = await fetch(`${API_BASE_URL}/details/${id}`);
+        const response = await fetch(`${API_BASE_URL}/details/${id}/${table}`);
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
         const item = await response.json();
         renderDetails(item);
@@ -255,7 +298,7 @@ function renderDetails(item) {
             <h3>${item.title}</h3>
             <hr>
             <div class="detail-row"><span class="detail-label">Project ID:</span> <span>${item.id}</span></div>
-            <div class="detail-row"><span class="detail-label">Recod UUID:</span> <span>${item.uuid}</span></div>
+            <div class="detail-row"><span class="detail-label">Record UUID:</span> <span>${item.uuid}</span></div>
             <div class="detail-row"><span class="detail-label">Stage:</span> <span>${item.stage}</span></div>
             <div class="detail-row"><span class="detail-label">Funder:</span> <span>${item.funder}</span></div>
             <div class="detail-row"><span class="detail-label">Contract Value:</span> <span>${item.value}</span></div>
@@ -267,4 +310,44 @@ function renderDetails(item) {
             <div class="detail-row"><span class="detail-label">Full Description:</span> <p>${item.description}</p></div>
         </div>
     `;
+}
+
+// --- 8. Datasources Logic ---
+async function fetchDatasources() {
+    const container = document.getElementById('datasource-checkboxes');
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/datasources`);
+        if (!response.ok) throw new Error(`Server error: ${response.status}`);
+        const datasources = await response.json();
+        renderDatasources(datasources);
+    } catch (error) {
+        console.error("Failed to fetch datasources:", error);
+        container.innerHTML = `<p style="color:red;">Error loading datasources.</p>`;
+    }
+}
+
+function renderDatasources(datasources) {
+    const container = document.getElementById('datasource-checkboxes');
+    container.innerHTML = '';
+
+    datasources.forEach(source => {
+        const checkboxWrapper = document.createElement('div');
+        checkboxWrapper.className = 'datasource-item';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = `datasource-${source.id}`;
+        checkbox.value = source.id;
+        checkbox.checked = source.enabled;
+        checkbox.className = 'datasource-checkbox';
+
+        const label = document.createElement('label');
+        label.htmlFor = `datasource-${source.id}`;
+        label.textContent = source.name;
+
+        checkboxWrapper.appendChild(checkbox);
+        checkboxWrapper.appendChild(label);
+        container.appendChild(checkboxWrapper);
+    });
 }

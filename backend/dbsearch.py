@@ -13,26 +13,40 @@ logger = logging.getLogger("uvicorn")
 
 from ai import aws_bedrock as gen_embedding
 
-DB_TABLE = "demand_v0_beta"
 
-def search_demand_database(text):
+DATATABLES = [
+    {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants","enabled": True},
+    {"id": "demand_v0_beta_dev", "name": "USA - Grants ; Contracts ; SBIR","enabled": True},
+    {"id": "public_sbri_awards", "name": "USA - SBIR","enabled": False}
+]
+
+
+DB_TABLE = "demand_v0_beta_open_grants"
+
+def search_demand_database(text,tables=[DB_TABLE]):
+
+    id_to_name = {item["id"]: item["name"] for item in DATATABLES}
 
     e = gen_embedding(text)
-    results = perform_search(e)
 
     formatted_results = []
+    
+    for table in tables:
 
-    for r in results:
+        results = perform_search(e,table=table)
+        for r in results:
 
-        formatted_results.append({
-            "id":r[0],
-            "title":r[1],
-            "score":1 - r[6] / 2,
-            "stage":r[2],
-            "funder":r[3],
-            "closingDate":str(r[4]),
-            "value":r[5]
-        })
+            formatted_results.append({
+                "id":r[0],
+                "title":r[1],
+                "score":1 - r[6] / 2,
+                "stage":r[2],
+                "funder":r[3],
+                "closingDate":str(r[4]),
+                "value":r[5],
+                "table":table,
+                'tablename':id_to_name.get(table)
+            })
 
     return formatted_results
 
@@ -92,7 +106,7 @@ def demand_database_record(record_id,table=DB_TABLE):
             conn.close()
 
 
-def perform_search(query_vector: List[float], k: int = 10,table=DB_TABLE):
+def perform_search(query_vector: List[float], k: int = 5,table=DB_TABLE):
     """Performs a vector similarity search."""
     
     # Cosine distance operator is '<=>' in pgvector. 

@@ -36,7 +36,7 @@ USA_CONTRACTS_FUNCTION_MAP = {
 
 # GRANTS_GOV
 
-USA_GRANTS = './data/usa_grants_grants_gov.csv'
+USA_GRANTS = './data/usa_grants_grants_gov_open.csv'
 
 USA_GRANTS_MAP = MultiDict([
         ('','uuid'),
@@ -249,7 +249,7 @@ def process_all():
 
 def process(dataset):
 
-    map_and_append_csv_robust(TEST_CVLIST[dataset], 
+    map_and_append_csv_robust(CSV_LIST[dataset], 
                                 OUTPUT_CSV, 
                                 MAPPING_LIST[dataset],
                                 FUNCTION_LIST[dataset])
@@ -274,7 +274,7 @@ def process_all_test_data():
 if __name__ == "__main__":
 
    
-    #process(2)
+    process(1)
 
     #sample_data(USA_GRANTS)
 

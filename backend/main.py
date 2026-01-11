@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import random
 import logging
 
-from dbsearch import search_demand_database,demand_database_record
+from dbsearch import search_demand_database,demand_database_record,DATATABLES
 from pdbsearch import patent_database_record
 from utils import extract_patent_numbers
 
@@ -33,9 +33,14 @@ class GroupInput(BaseModel):
 class SearchRequest(BaseModel):
     groups: List[GroupInput]
     searchType: str = 'invention'  # 'patent' or 'invention'
+    datasources: List[str] = []  # List of selected datasource IDs
+
+class SelectedItem(BaseModel):
+    id: int
+    table: str
 
 class ReportRequest(BaseModel):
-    selectedIds: List[int]
+    selectedItems: List[SelectedItem]
 
 
 def dummy_reults():
@@ -51,6 +56,7 @@ async def search_items(request: SearchRequest):
     response_data = []
 
     logger.info(f"Search Type: {request.searchType}")
+    logger.info(f"Selected Datasources: {request.datasources}")
 
     for group in request.groups:
 
@@ -78,14 +84,14 @@ async def search_items(request: SearchRequest):
                 search_text = ""
                 for metadata in patents_metadata:
                     search_text = search_text + metadata['metadata_publication_title'] + " : " + metadata['metadata_abstract'][0] + "\n\n"
-                formatted_results = search_demand_database(search_text)
+                formatted_results = search_demand_database(search_text,tables=request.datasources)
             else:
                 search_text = "Patent not found in DB."
                 formatted_results = dummy_reults()
 
         else:
             # For 'invention' search type, go directly to demand database
-            formatted_results = search_demand_database(search_text)
+            formatted_results = search_demand_database(search_text,tables=request.datasources)
 
         total_score = 0.0
         for r in formatted_results:
@@ -107,26 +113,32 @@ async def search_items(request: SearchRequest):
 
     return response_data
 
-@app.get("/api/details/{item_id}")
-async def get_details(item_id: int):
+@app.get("/api/details/{item_id}/{table_name}")
+async def get_details(item_id: int, table_name: str):
 
-    result = demand_database_record(item_id)
-    
+    result = demand_database_record(item_id, table=table_name)
+
     if result:
         return result
     else:
         raise HTTPException(status_code=404, detail="Item not found")
 
-# UPDATED: Returns only list of IDs
+# UPDATED: Returns list of items with IDs and datasources
 @app.post("/api/report")
 async def generate_report(request: ReportRequest):
-    print(f"Generating report for IDs: {request.selectedIds}")
-    
+    print(f"Generating report for items: {request.selectedItems}")
+
     return {
         "reportTitle": "Report",
-        "count": len(request.selectedIds),
-        "ids": request.selectedIds
+        "count": len(request.selectedItems),
+        "items": request.selectedItems
     }
+
+@app.get("/api/datasources")
+async def get_datasources():
+    """Returns list of available datasources"""
+
+    return DATATABLES
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
