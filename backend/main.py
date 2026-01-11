@@ -134,9 +134,9 @@ async def generate_report(request: ReportRequest):
 async def get_datasources():
     """Returns list of available datasources"""
     datasources = [
-        {"id": "usa_sbir", "name": "USA - SBIR Database", "enabled": True},
-        {"id": "usa_grants", "name": "USA - Grants Database", "enabled": True},
-        {"id": "usa_contracts", "name": "USA - Contracts Database", "enabled": True}
+        {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants", "enabled": True},
+        {"id": "demand_v0_beta", "name": "USA - Grants ; Contracts ; SBIR", "enabled": True},
+        {"id": "public_sbri_awards", "name": "USA - SBIR", "enabled": False}
     ]
     return datasources
 

@@ -13,12 +13,12 @@ logger = logging.getLogger("uvicorn")
 
 from ai import aws_bedrock as gen_embedding
 
-DB_TABLE = "demand_v0_beta"
+DB_TABLE = "demand_v0_beta_open_grants"
 
-def search_demand_database(text):
+def search_demand_database(text,table=DB_TABLE):
 
     e = gen_embedding(text)
-    results = perform_search(e)
+    results = perform_search(e,table=table)
 
     formatted_results = []
 

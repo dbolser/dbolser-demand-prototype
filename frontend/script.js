@@ -268,7 +268,7 @@ function renderDetails(item) {
             <h3>${item.title}</h3>
             <hr>
             <div class="detail-row"><span class="detail-label">Project ID:</span> <span>${item.id}</span></div>
-            <div class="detail-row"><span class="detail-label">Recod UUID:</span> <span>${item.uuid}</span></div>
+            <div class="detail-row"><span class="detail-label">Record UUID:</span> <span>${item.uuid}</span></div>
             <div class="detail-row"><span class="detail-label">Stage:</span> <span>${item.stage}</span></div>
             <div class="detail-row"><span class="detail-label">Funder:</span> <span>${item.funder}</span></div>
             <div class="detail-row"><span class="detail-label">Contract Value:</span> <span>${item.value}</span></div>

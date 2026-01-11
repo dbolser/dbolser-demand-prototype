@@ -57,10 +57,10 @@ def test_connection():
 
 #SBIR_AWARDS_DATA
 
-SQL_TABLE_NAME = "demand_v0_beta"
+SQL_TABLE_NAME = "demand_v0_beta_open_grants"
 
 SQL_QUERY_CREATE = """
-CREATE TABLE demand_v0_beta (
+CREATE TABLE demand_v0_beta_open_grants (
     id SERIAL PRIMARY KEY,
     uuid TEXT,
     title TEXT,
@@ -489,7 +489,7 @@ if __name__ == "__main__":
     #load_csv_to_sql_with_pandas(SQL_TABLE_NAME,CSV_PATH,SQL_COLUMN_MAPPING)
 
     
-    generate_embeddings_simple()
+    #generate_embeddings_simple()
 
 
 
