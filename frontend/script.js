@@ -147,6 +147,7 @@ function renderResultTables(groupsData) {
                 <table>
                     <thead>
                         <tr>
+                            <th>Source</th>
                             <th>Score</th>
                             <th>Title</th>
                             <th>Stage</th>
@@ -160,6 +161,7 @@ function renderResultTables(groupsData) {
                     <tbody>
                         ${group.results.map(item => `
                             <tr>
+                                <td><strong>${item.tablecode}</strong></td>
                                 <td>${item.score.toFixed(2)}</td>
                                 <td><strong>${item.title}</strong></td>
                                 <td>${item.stage}</td>

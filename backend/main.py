@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import random
 import logging
 
-from dbsearch import search_demand_database,demand_database_record
+from dbsearch import search_demand_database,demand_database_record,DATATABLES
 from pdbsearch import patent_database_record
 from utils import extract_patent_numbers
 
@@ -80,14 +80,14 @@ async def search_items(request: SearchRequest):
                 search_text = ""
                 for metadata in patents_metadata:
                     search_text = search_text + metadata['metadata_publication_title'] + " : " + metadata['metadata_abstract'][0] + "\n\n"
-                formatted_results = search_demand_database(search_text)
+                formatted_results = search_demand_database(search_text,tables=request.datasources)
             else:
                 search_text = "Patent not found in DB."
                 formatted_results = dummy_reults()
 
         else:
             # For 'invention' search type, go directly to demand database
-            formatted_results = search_demand_database(search_text)
+            formatted_results = search_demand_database(search_text,tables=request.datasources)
 
         total_score = 0.0
         for r in formatted_results:
@@ -133,12 +133,8 @@ async def generate_report(request: ReportRequest):
 @app.get("/api/datasources")
 async def get_datasources():
     """Returns list of available datasources"""
-    datasources = [
-        {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants", "enabled": True},
-        {"id": "demand_v0_beta", "name": "USA - Grants ; Contracts ; SBIR", "enabled": True},
-        {"id": "public_sbri_awards", "name": "USA - SBIR", "enabled": False}
-    ]
-    return datasources
+
+    return DATATABLES
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
