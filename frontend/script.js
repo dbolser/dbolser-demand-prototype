@@ -166,7 +166,7 @@ function renderResultTables(groupsData) {
                         <td>${item.closingDate}</td>
                         <td><button class="btn-view" data-id="${item.id}" data-table="${item.table}">View</button></td>
                         <td style="text-align:center;">
-                            <input type="checkbox" class="report-check" value="${item.id}">
+                            <input type="checkbox" class="report-check" value="${item.id}" data-table="${item.table}">
                         </td>
                     </tr>
                 `;
@@ -212,14 +212,17 @@ function renderResultTables(groupsData) {
 
 async function generateReport() {
     const checkedBoxes = document.querySelectorAll('.report-check:checked');
-    
+
     if (checkedBoxes.length === 0) {
         alert("No items selected.");
         return;
     }
 
-    const selectedIds = Array.from(checkedBoxes).map(box => parseInt(box.value));
-    
+    const selectedItems = Array.from(checkedBoxes).map(box => ({
+        id: parseInt(box.value),
+        table: box.getAttribute('data-table')
+    }));
+
     const detailsContainer = document.getElementById('details-container');
     detailsContainer.innerHTML = '<p class="empty-state">Generating report...</p>';
 
@@ -227,7 +230,7 @@ async function generateReport() {
         const response = await fetch(`${API_BASE_URL}/report`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ selectedIds: selectedIds })
+            body: JSON.stringify({ selectedItems: selectedItems })
         });
 
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
@@ -243,23 +246,23 @@ async function generateReport() {
 
 function renderReportView(data) {
     const container = document.getElementById('details-container');
-    
+
     let html = `
         <div style="padding-bottom: 20px; border-bottom: 2px solid #eee; margin-bottom: 20px;">
             <h2 style="margin-bottom:5px;">${data.reportTitle}</h2>
             <p><strong>Total Items Selected:</strong> ${data.count}</p>
         </div>
-        
+
         <div class="report-list-container">
-            <h4 style="color:#555; margin-bottom:10px;">Selected IDs:</h4>
+            <h4 style="color:#555; margin-bottom:10px;">Selected Items:</h4>
             <ul style="list-style-type: none; padding: 0;">
     `;
 
-    // Loop through IDs and list them
-    data.ids.forEach(id => {
+    // Loop through items and list them
+    data.items.forEach(item => {
         html += `
             <li style="padding: 8px; border-bottom: 1px solid #eee; font-family: monospace; font-size: 1.1rem;">
-                ID: <strong>${id}</strong>
+                ID: <strong>${item.id}</strong> | Table: <strong>${item.table}</strong>
             </li>
         `;
     });

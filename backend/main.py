@@ -35,8 +35,12 @@ class SearchRequest(BaseModel):
     searchType: str = 'invention'  # 'patent' or 'invention'
     datasources: List[str] = []  # List of selected datasource IDs
 
+class SelectedItem(BaseModel):
+    id: int
+    table: str
+
 class ReportRequest(BaseModel):
-    selectedIds: List[int]
+    selectedItems: List[SelectedItem]
 
 
 def dummy_reults():
@@ -119,15 +123,15 @@ async def get_details(item_id: int, table_name: str):
     else:
         raise HTTPException(status_code=404, detail="Item not found")
 
-# UPDATED: Returns only list of IDs
+# UPDATED: Returns list of items with IDs and datasources
 @app.post("/api/report")
 async def generate_report(request: ReportRequest):
-    print(f"Generating report for IDs: {request.selectedIds}")
+    print(f"Generating report for items: {request.selectedItems}")
 
     return {
         "reportTitle": "Report",
-        "count": len(request.selectedIds),
-        "ids": request.selectedIds
+        "count": len(request.selectedItems),
+        "items": request.selectedItems
     }
 
 @app.get("/api/datasources")
