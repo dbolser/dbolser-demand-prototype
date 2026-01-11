@@ -16,7 +16,7 @@ from ai import aws_bedrock as gen_embedding
 
 DATATABLES = [
     {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants","enabled": True},
-    {"id": "demand_v0_beta", "name": "USA - Grants ; Contracts ; SBIR","enabled": True},
+    {"id": "demand_v0_beta_dev", "name": "USA - Grants ; Contracts ; SBIR","enabled": True},
     {"id": "public_sbri_awards", "name": "USA - SBIR","enabled": False}
 ]
 
