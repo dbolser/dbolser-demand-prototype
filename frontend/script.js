@@ -120,7 +120,7 @@ function getSelectedDatasources() {
 // --- 5. Rendering Tables ---
 function renderResultTables(groupsData) {
     const wrapper = document.getElementById('results-wrapper');
-    wrapper.innerHTML = ''; 
+    wrapper.innerHTML = '';
 
     if (groupsData.length === 0) {
         wrapper.innerHTML = `<p class="empty-state">No results found.</p>`;
@@ -132,6 +132,45 @@ function renderResultTables(groupsData) {
         card.className = 'result-table-card';
         const title = group.groupId.replace('-', ' ').toUpperCase() + " : " + group.groupTitle;
         const abstract = group.groupAbstract;
+
+        // Group results by datasource (tablecode)
+        const resultsByDatasource = {};
+        group.results.forEach(item => {
+            if (!resultsByDatasource[item.tablename]) {
+                resultsByDatasource[item.tablename] = [];
+            }
+            resultsByDatasource[item.tablename].push(item);
+        });
+
+        // Build table rows with datasource headings
+        let tableRows = '';
+        Object.keys(resultsByDatasource).forEach(datasource => {
+            // Add datasource heading row
+            tableRows += `
+                <tr class="datasource-heading">
+                    <td colspan="8" style="background:#f5f5f5; font-weight:bold; padding:12px 8px; color:#555; border-top:2px solid #ddd;">
+                        ${datasource}
+                    </td>
+                </tr>
+            `;
+            // Add data rows for this datasource
+            resultsByDatasource[datasource].forEach(item => {
+                tableRows += `
+                    <tr>
+                        <td>${item.score.toFixed(2)}</td>
+                        <td><strong>${item.title}</strong></td>
+                        <td>${item.stage}</td>
+                        <td>${item.funder}</td>
+                        <td>${item.value}</td>
+                        <td>${item.closingDate}</td>
+                        <td><button class="btn-view" data-id="${item.id}">View</button></td>
+                        <td style="text-align:center;">
+                            <input type="checkbox" class="report-check" value="${item.id}">
+                        </td>
+                    </tr>
+                `;
+            });
+        });
 
         const html = `
             <div class="table-title-row">
@@ -147,7 +186,6 @@ function renderResultTables(groupsData) {
                 <table>
                     <thead>
                         <tr>
-                            <th>Source</th>
                             <th>Score</th>
                             <th>Title</th>
                             <th>Stage</th>
@@ -159,21 +197,7 @@ function renderResultTables(groupsData) {
                         </tr>
                     </thead>
                     <tbody>
-                        ${group.results.map(item => `
-                            <tr>
-                                <td><strong>${item.tablecode}</strong></td>
-                                <td>${item.score.toFixed(2)}</td>
-                                <td><strong>${item.title}</strong></td>
-                                <td>${item.stage}</td>
-                                <td>${item.funder}</td>
-                                <td>${item.value}</td>
-                                <td>${item.closingDate}</td>  
-                                <td><button class="btn-view" data-id="${item.id}">View</button></td>
-                                <td style="text-align:center;">
-                                    <input type="checkbox" class="report-check" value="${item.id}">
-                                </td>
-                            </tr>
-                        `).join('')}
+                        ${tableRows}
                     </tbody>
                 </table>
             </div>

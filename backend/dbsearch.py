@@ -15,9 +15,9 @@ from ai import aws_bedrock as gen_embedding
 
 
 DATATABLES = [
-    {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants", "code":"Grants","enabled": True},
-    {"id": "demand_v0_beta", "name": "USA - Grants ; Contracts ; SBIR", "code":"All","enabled": True},
-    {"id": "public_sbri_awards", "name": "USA - SBIR", "code":"SBIR", "enabled": False}
+    {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants","enabled": True},
+    {"id": "demand_v0_beta", "name": "USA - Grants ; Contracts ; SBIR","enabled": True},
+    {"id": "public_sbri_awards", "name": "USA - SBIR","enabled": False}
 ]
 
 
@@ -25,16 +25,13 @@ DB_TABLE = "demand_v0_beta_open_grants"
 
 def search_demand_database(text,tables=[DB_TABLE]):
 
-    id_to_code = {item["id"]: item["code"] for item in DATATABLES}
+    id_to_name = {item["id"]: item["name"] for item in DATATABLES}
 
     e = gen_embedding(text)
 
     formatted_results = []
     
     for table in tables:
-
-
-        print(id_to_code)
 
         results = perform_search(e,table=table)
         for r in results:
@@ -48,7 +45,7 @@ def search_demand_database(text,tables=[DB_TABLE]):
                 "closingDate":str(r[4]),
                 "value":r[5],
                 "table":table,
-                'tablecode':id_to_code.get(table)
+                'tablename':id_to_name.get(table)
             })
 
     return formatted_results
