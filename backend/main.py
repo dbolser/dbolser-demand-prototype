@@ -109,11 +109,11 @@ async def search_items(request: SearchRequest):
 
     return response_data
 
-@app.get("/api/details/{item_id}")
-async def get_details(item_id: int):
+@app.get("/api/details/{item_id}/{table_name}")
+async def get_details(item_id: int, table_name: str):
 
-    result = demand_database_record(item_id)
-    
+    result = demand_database_record(item_id, table=table_name)
+
     if result:
         return result
     else:

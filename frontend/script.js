@@ -24,7 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('results-wrapper').addEventListener('click', function(e) {
         if (e.target && e.target.classList.contains('btn-view')) {
             const id = e.target.getAttribute('data-id');
-            fetchDetails(id);
+            const table = e.target.getAttribute('data-table');
+            fetchDetails(id, table);
         }
     });
 });
@@ -163,7 +164,7 @@ function renderResultTables(groupsData) {
                         <td>${item.funder}</td>
                         <td>${item.value}</td>
                         <td>${item.closingDate}</td>
-                        <td><button class="btn-view" data-id="${item.id}">View</button></td>
+                        <td><button class="btn-view" data-id="${item.id}" data-table="${item.table}">View</button></td>
                         <td style="text-align:center;">
                             <input type="checkbox" class="report-check" value="${item.id}">
                         </td>
@@ -272,12 +273,12 @@ function renderReportView(data) {
 }
 
 // --- 7. Details Logic ---
-async function fetchDetails(id) {
+async function fetchDetails(id, table) {
     const container = document.getElementById('details-container');
     container.innerHTML = '<p class="empty-state">Loading details...</p>';
 
     try {
-        const response = await fetch(`${API_BASE_URL}/details/${id}`);
+        const response = await fetch(`${API_BASE_URL}/details/${id}/${table}`);
         if (!response.ok) throw new Error(`Server error: ${response.status}`);
         const item = await response.json();
         renderDetails(item);
