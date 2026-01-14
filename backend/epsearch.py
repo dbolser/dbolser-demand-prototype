@@ -57,7 +57,7 @@ def usa_grants(search_term="",page_offset=1,page_size=25):
         return True,opportunities 
     
     else:
-        return False,200
+        return False,None
     
 
 def test_usa_grants():
@@ -94,29 +94,38 @@ def tracxn(searchquery):
             break
         requestBody['from'] = i
         res = requests.post(requestUrl, headers={'accessToken': accessToken}, json=requestBody)
-        result = res.json()
-        print(result)
-        totalCount = result['total_count']
-        allResult["result"].extend(result["result"])
-        i += 20
+        if res.status_code == 200:
+            result = res.json()
+            totalCount = result['total_count']
+            allResult["result"].extend(result["result"])
+            i += 20
+        else:
+            totalCount = 0
+            return False, res.json()
+
     allResult["total_count"] = totalCount
-    return allResult
+    return True,allResult
 
 
 def test_tracxn():
 
-    allResult = tracxn("CRISPER")
+    s,allResult = tracxn("CRISPER")
 
-    print(allResult["total_count"])
+    if s:
 
-    r = allResult['result'][99]
+        print(allResult["total_count"])
 
-    print(r['name'])
-    print(r['websiteInfo']['url'])
-    print(r['description']['long'])
+        r = allResult['result'][99]
 
-    print()
-    print(r.keys())
+        print(r['name'])
+        print(r['websiteInfo']['url'])
+        print(r['description']['long'])
+
+        print()
+        print(r.keys())
+
+    else:
+        print(allResult)
 
 
 if __name__ == "__main__":
