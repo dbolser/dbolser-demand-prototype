@@ -36,21 +36,34 @@ def search_demand_database(text,tables=[DB_TABLE]):
         results = perform_search(e,table=table)
         for r in results:
 
-            formatted_results.append({
-                "id":r[0],
-                "title":r[1],
-                "score":1 - r[6] / 2,
-                "stage":r[2],
-                "funder":r[3],
-                "closingDate":str(r[4]),
-                "value":r[5],
-                "table":table,
-                'tablename':id_to_name.get(table)
-            })
+            r['score'] = 1 - r['distance'] / 2
+            r['closingDate'] = str(r['closingDate']) if r['closingDate'] is not None else None
+            r['table'] = table
+            r['tablename'] = id_to_name.get(table)
+            del r['distance']
+            formatted_results.append(r)
 
     return formatted_results
 
-def demand_database_record(record_id,table=DB_TABLE):
+def demand_database_record(record_id,table=DB_TABLE, mapping=None):
+
+    if mapping is None:
+        mapping = {
+            "id": "id",
+            "title": "title",
+            "stage": "stage",
+            "funder": "funder",
+            "closingdate": "closingdate",
+            "value": "value",
+            "description": "description",
+            "contact": "contact",
+            "email": "email",
+            "phone": "phone",
+            "link": "link"
+        }
+
+    select_clauses = [f'{v} AS "{k}"' for k, v in mapping.items()]
+    select_statement = ", ".join(select_clauses)
 
     conn = None
 
@@ -73,18 +86,7 @@ def demand_database_record(record_id,table=DB_TABLE):
 
         # SQL query using %s as the placeholder
         sql_query = f"""SELECT
-                        id,
-                        uuid,
-                        title,
-                        stage, 
-                        funder,
-                        closingdate,
-                        value,
-                        description,
-                        contact,
-                        email,
-                        phone,
-                        link
+                        {select_statement}
                         FROM 
                             {table} 
                         WHERE 
@@ -106,20 +108,29 @@ def demand_database_record(record_id,table=DB_TABLE):
             conn.close()
 
 
-def perform_search(query_vector: List[float], k: int = 5,table=DB_TABLE):
+def perform_search(query_vector: List[float], k: int = 5,table=DB_TABLE,mapping=None):
     """Performs a vector similarity search."""
+
+    if mapping is None:
+        mapping = {
+            "id": "id",
+            "title": "title",
+            "stage": "stage",
+            "funder": "funder",
+            "closingDate": "closingdate",
+            "value": "value"
+        }
+    
+    select_clauses = [f'{v} AS "{k}"' for k, v in mapping.items()]
+    select_clauses.append("embedding <=> %s::vector AS distance")
+    
+    select_statement = ", ".join(select_clauses)
     
     # Cosine distance operator is '<=>' in pgvector. 
     # The ORDER BY clause ensures we get the nearest neighbors first.
     sql_query = f"""
     SELECT 
-        id,
-        title,
-        stage, 
-        funder,
-        closingdate,
-        value,
-        embedding <=> %s::vector AS distance
+        {select_statement}
     FROM 
         {table}
     ORDER BY 
@@ -148,13 +159,13 @@ def perform_search(query_vector: List[float], k: int = 5,table=DB_TABLE):
 
         logger.info("Demand DB : Search Starterd")
 
-        with conn.cursor() as cur:
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
             # Pass the query vector and k (limit) as parameters
             cur.execute(sql_query, (query_vector, k))
             results = cur.fetchall()
 
             logger.info("Demand DB : Search Complete")
-            return results
+            return [dict(row) for row in results]
         
         
     except (Exception, Error) as error:
@@ -181,7 +192,26 @@ def test_search():
 
 def test_record():
 
-    record = demand_database_record(1)
+    mapping = {
+        "id": "id",
+        "title": "award_title"
+        }
+    
+    mapping = {
+        "id": "id",
+        "title": "award_title",
+        "stage": "phase",
+        "funder": "agency",
+        "closingdate": "contract_end_data",
+        "value": "award_amount",
+        "description": "abstract",
+        "contact": "poc_name",
+        "email": "poc_email",
+        "phone": None,
+        "link": "company_url"
+        }
+
+    record = demand_database_record(1,mapping=mapping,table='public_sbri_awards')
 
     print(record)
 
@@ -189,4 +219,4 @@ def test_record():
 if __name__ == "__main__":
 
 
-    test_search()
+    test_record()
