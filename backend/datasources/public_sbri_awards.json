@@ -23,5 +23,6 @@
         "email": "poc_email",
         "phone": null,
         "link": "company_url"
-    }
+    },
+    "search":"vector"
 }

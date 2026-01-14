@@ -4,5 +4,6 @@
     "enabled": false,
     "type": "postgressql",
     "map":null,
-    "map_details":null
+    "map_details":null,
+    "search":"vector"
 }
