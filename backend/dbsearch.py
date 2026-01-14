@@ -13,11 +13,33 @@ logger = logging.getLogger("uvicorn")
 
 from ai import aws_bedrock as gen_embedding
 
+SBIR_MAP_TABLE = {
+                    "id": "id",
+                    "title": "award_title",
+                    "stage": "phase",
+                    "funder": "agency",
+                    "closingdate": "contract_end_data",
+                    "value": "award_amount"
+                    }
+
+SBIR_MAPD_TABLE = {
+    "id": "id",
+    "title": "award_title",
+    "stage": "phase",
+    "funder": "agency",
+    "closingdate": "contract_end_data",
+    "value": "award_amount",
+    "description": "abstract",
+    "contact": "poc_name",
+    "email": "poc_email",
+    "phone": None,
+    "link": "company_url"
+    }
 
 DATATABLES = [
-    {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants","enabled": True},
-    {"id": "demand_v0_beta_dev", "name": "USA - Grants ; Contracts ; SBIR","enabled": True},
-    {"id": "public_sbri_awards", "name": "USA - SBIR","enabled": False}
+    {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants","enabled": True,"map":None,"map_details":None},
+    {"id": "demand_v0_beta_dev", "name": "USA - Grants ; Contracts ; SBIR","enabled": True,"map":None,"map_details":None},
+    {"id": "public_sbri_awards", "name": "USA - SBIR","enabled": False,"map":SBIR_MAP_TABLE,"map_details":SBIR_MAPD_TABLE}
 ]
 
 
@@ -26,6 +48,7 @@ DB_TABLE = "demand_v0_beta_open_grants"
 def search_demand_database(text,tables=[DB_TABLE]):
 
     id_to_name = {item["id"]: item["name"] for item in DATATABLES}
+    id_to_map = {item["id"]: item["map"] for item in DATATABLES}
 
     e = gen_embedding(text)
 
@@ -33,11 +56,11 @@ def search_demand_database(text,tables=[DB_TABLE]):
     
     for table in tables:
 
-        results = perform_search(e,table=table)
+        results = perform_search(e,table=table,mapping=id_to_map.get(table))
         for r in results:
 
             r['score'] = 1 - r['distance'] / 2
-            r['closingDate'] = str(r['closingDate']) if r['closingDate'] is not None else None
+            r['closingDate'] = str(r['closingdate']) if r['closingdate'] is not None else None
             r['table'] = table
             r['tablename'] = id_to_name.get(table)
             del r['distance']
@@ -45,7 +68,11 @@ def search_demand_database(text,tables=[DB_TABLE]):
 
     return formatted_results
 
-def demand_database_record(record_id,table=DB_TABLE, mapping=None):
+def demand_database_record(record_id,table=DB_TABLE):
+
+    id_to_map = {item["id"]: item["map_details"] for item in DATATABLES}
+
+    mapping=id_to_map.get(table)
 
     if mapping is None:
         mapping = {
@@ -62,7 +89,7 @@ def demand_database_record(record_id,table=DB_TABLE, mapping=None):
             "link": "link"
         }
 
-    select_clauses = [f'{v} AS "{k}"' for k, v in mapping.items()]
+    select_clauses = [f'{v} AS "{k}"' for k, v in mapping.items() if all((k, v))]
     select_statement = ", ".join(select_clauses)
 
     conn = None
@@ -117,7 +144,7 @@ def perform_search(query_vector: List[float], k: int = 5,table=DB_TABLE,mapping=
             "title": "title",
             "stage": "stage",
             "funder": "funder",
-            "closingDate": "closingdate",
+            "closingdate": "closingdate",
             "value": "value"
         }
     
@@ -180,9 +207,8 @@ def test_search():
 
     TEST_TEXT = """
   Please note this solicitation is not ready to be issued as of this date. The Embassy of the United States in Tokyo, Japan, will launch the solicitation on the SAM.gov website when it is available. The Government may award the Purchase Order based on the initial quotation without discussion. The resultant contract/Purchase Order will be firm fixed price.? The Government is planning a pre-quotation conference and the date for this conference will be in the solicitation. All contractors shall be registered in the SAM (System for Award Management) Database https://www.sam.gov prior to submitting a quotation pursuant to FAR provision 52.204-7. Therefore, prospective quoters are required to register prior to the submittal of quotations. Electronic Submission/Responses: This opportunity allows for electronic responses. Please submit your quote prior to the response date and time. Please ensure your email with your quote does not exceed 15MB, if it does then you might have to send more than one email."""
-
-
-    results = search_demand_database(TEST_TEXT)
+    
+    results = search_demand_database(TEST_TEXT,tables=['public_sbri_awards'])
 
     for r in results:
 
@@ -192,26 +218,7 @@ def test_search():
 
 def test_record():
 
-    mapping = {
-        "id": "id",
-        "title": "award_title"
-        }
-    
-    mapping = {
-        "id": "id",
-        "title": "award_title",
-        "stage": "phase",
-        "funder": "agency",
-        "closingdate": "contract_end_data",
-        "value": "award_amount",
-        "description": "abstract",
-        "contact": "poc_name",
-        "email": "poc_email",
-        "phone": None,
-        "link": "company_url"
-        }
-
-    record = demand_database_record(1,mapping=mapping,table='public_sbri_awards')
+    record = demand_database_record(1,table='demand_v0_beta_dev')
 
     print(record)
 
