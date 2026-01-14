@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 load_dotenv()
 import logging
 from psycopg2.extras import RealDictCursor
+import json
+import glob
 
 from collections import defaultdict
 
@@ -13,35 +15,8 @@ logger = logging.getLogger("uvicorn")
 
 from ai import aws_bedrock as gen_embedding
 
-SBIR_MAP_TABLE = {
-                    "id": "id",
-                    "title": "award_title",
-                    "stage": "phase",
-                    "funder": "agency",
-                    "closingdate": "contract_end_data",
-                    "value": "award_amount"
-                    }
-
-SBIR_MAPD_TABLE = {
-    "id": "id",
-    "title": "award_title",
-    "stage": "phase",
-    "funder": "agency",
-    "closingdate": "contract_end_data",
-    "value": "award_amount",
-    "description": "abstract",
-    "contact": "poc_name",
-    "email": "poc_email",
-    "phone": None,
-    "link": "company_url"
-    }
-
-DATATABLES = [
-    {"id": "demand_v0_beta_open_grants", "name": "USA - Open Grants","enabled": True,"map":None,"map_details":None},
-    {"id": "demand_v0_beta_dev", "name": "USA - Grants ; Contracts ; SBIR","enabled": True,"map":None,"map_details":None},
-    {"id": "public_sbri_awards", "name": "USA - SBIR","enabled": False,"map":SBIR_MAP_TABLE,"map_details":SBIR_MAPD_TABLE}
-]
-
+file_paths = glob.glob("./backend/datasources/*.json")
+DATATABLES = [json.load(open(f, 'r')) for f in file_paths]
 
 DB_TABLE = "demand_v0_beta_open_grants"
 

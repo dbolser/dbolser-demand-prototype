@@ -1,0 +1,8 @@
+{
+    "id": "demand_v0_beta_open_grants",
+    "name": "USA - Open Grants",
+    "type": "postgressql",
+    "enabled": true,
+    "map":null,
+    "map_details":null
+}
