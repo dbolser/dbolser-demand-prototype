@@ -7,7 +7,7 @@ import os
 
 # 01 - USA - GRANTS
 
-def usa_grants(search_term="",page_offset=1,page_size=25):
+def usa_grants(search_term=""):
 
     """Search for USA grant opportunities using simpler grant api
 
@@ -20,8 +20,11 @@ def usa_grants(search_term="",page_offset=1,page_size=25):
     headers = {
         "X-API-Key": API_KEY,
         "Content-Type": "application/json"
+
     }
-    
+
+    page_offset = 1
+    page_size=25
 
     payload = {
         "filters": {
@@ -36,36 +39,41 @@ def usa_grants(search_term="",page_offset=1,page_size=25):
                     "sort_direction": "descending"
                 }
             ]
+        }   
         }
-    }
     
     # Add search term if provided
     if search_term:
         payload["query"] = search_term
-        
-    # Make the API call
-    response = requests.post(
-        f"{BASE_URL}/v1/opportunities/search",
-        headers=headers,
-        json=payload
-    )
+
+    opportunities = []
+
+    for page_offset in range(1,100):
     
-    if response.status_code == 200:
-        data = response.json()
-        opportunities = data["data"]
-   
-        return True,opportunities 
+        payload['pagination']['page_offset'] = page_offset
+
+        response = requests.post(
+            f"{BASE_URL}/v1/opportunities/search",
+            headers=headers,
+            json=payload
+        )
     
-    else:
-        return False,None
-    
+        if response.status_code == 200:
+            data = response.json()
+
+            opportunities = opportunities + data["data"]
+            if len(data["data"]) < page_size:
+                return True,opportunities
+        else:
+            return False,None
+
 
 def test_usa_grants():
 
-    status,results = usa_grants("multi-site clinical trials biostatistical support for the clinical trial")
+    status,results = usa_grants("clinical trials cancer")
 
     if status:
-        print(results[0])
+        print(len(results))
 
 
 #02 - TRACXN
@@ -109,13 +117,13 @@ def tracxn(searchquery):
 
 def test_tracxn():
 
-    s,allResult = tracxn("CRISPER")
+    s,allResult = tracxn("Language models")
 
     if s:
 
         print(allResult["total_count"])
 
-        r = allResult['result'][99]
+        r = allResult['result'][0]
 
         print(r['name'])
         print(r['websiteInfo']['url'])
@@ -130,6 +138,6 @@ def test_tracxn():
 
 if __name__ == "__main__":
 
-    test_tracxn()
+    test_usa_grants()
 
 
