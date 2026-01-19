@@ -9,6 +9,8 @@ from psycopg2.extras import RealDictCursor
 import json
 import glob
 
+from epsearch import api_search
+
 from collections import defaultdict
 
 logger = logging.getLogger("uvicorn")
@@ -24,22 +26,42 @@ def search_demand_database(text,tables=[DB_TABLE]):
 
     id_to_name = {item["id"]: item["name"] for item in DATATABLES}
     id_to_map = {item["id"]: item["map"] for item in DATATABLES}
+    id_to_type = {item["id"]: item["type"] for item in DATATABLES}
+    id_to_index = [item["id"] for item in DATATABLES]
 
-    e = gen_embedding(text)
 
     formatted_results = []
     
     for table in tables:
 
-        results = perform_search(e,table=table,mapping=id_to_map.get(table))
-        for r in results:
+        type = id_to_type.get(table)
 
-            r['score'] = 1 - r['distance'] / 2
-            r['closingDate'] = str(r['closingdate']) if r['closingdate'] is not None else None
-            r['table'] = table
-            r['tablename'] = id_to_name.get(table)
-            del r['distance']
-            formatted_results.append(r)
+        if type == "postresql":
+
+
+            results = perform_search(e,table=table,mapping=id_to_map.get(table))
+            for r in results:
+
+                r['score'] = 1 - r['distance'] / 2
+                r['closingDate'] = str(r['closingdate']) if r['closingdate'] is not None else None
+                r['table'] = table
+                r['tablename'] = id_to_name.get(table)
+                del r['distance']
+                formatted_results.append(r)
+
+        elif type == "api":
+
+            index = id_to_index.index(table)
+
+            function = DATATABLES[index]['function']
+
+            api_search(text,function)
+
+
+        else:
+            pass
+
+
 
     return formatted_results
 
@@ -183,11 +205,9 @@ def test_search():
     TEST_TEXT = """
   Please note this solicitation is not ready to be issued as of this date. The Embassy of the United States in Tokyo, Japan, will launch the solicitation on the SAM.gov website when it is available. The Government may award the Purchase Order based on the initial quotation without discussion. The resultant contract/Purchase Order will be firm fixed price.? The Government is planning a pre-quotation conference and the date for this conference will be in the solicitation. All contractors shall be registered in the SAM (System for Award Management) Database https://www.sam.gov prior to submitting a quotation pursuant to FAR provision 52.204-7. Therefore, prospective quoters are required to register prior to the submittal of quotations. Electronic Submission/Responses: This opportunity allows for electronic responses. Please submit your quote prior to the response date and time. Please ensure your email with your quote does not exceed 15MB, if it does then you might have to send more than one email."""
     
-    results = search_demand_database(TEST_TEXT,tables=['public_sbri_awards'])
-
-    for r in results:
-
-        print(r['score'],' : ',r["id"],' : ',r['closingDate'],' : ', r['title'])
+    TEST_TEXT = "clinical trials breast cancer"
+    
+    results = search_demand_database(TEST_TEXT,tables=['api_grants_gov_us'])
 
     return
 
@@ -201,4 +221,4 @@ def test_record():
 if __name__ == "__main__":
 
 
-    test_record()
+    test_search()

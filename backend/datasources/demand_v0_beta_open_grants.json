@@ -5,5 +5,5 @@
     "enabled": true,
     "map":null,
     "map_details":null,
-    "search":"vector"
+    "search":"api"
 }

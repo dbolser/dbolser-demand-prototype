@@ -5,9 +5,21 @@ load_dotenv()
 
 import os
 
+def api_search(search_term,search_function):
+
+    status,results = globals()[search_function](search_term)
+
+    if status:
+        print(len(results))
+
+        print(results[0])
+
+
+    return
+
 # 01 - USA - GRANTS
 
-def usa_grants(search_term=""):
+def usa_grants(search_term):
 
     """Search for USA grant opportunities using simpler grant api
 
