@@ -12,7 +12,8 @@ def api_search(search_term,search_function):
     if status:
         print(len(results))
 
-        print(results[0])
+        if len(results) > 0:
+            print(results)
 
 
     return
@@ -86,7 +87,6 @@ def test_usa_grants():
 
     if status:
         print(len(results))
-
 
 #02 - TRACXN
 
