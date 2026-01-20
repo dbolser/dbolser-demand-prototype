@@ -205,8 +205,9 @@ def test_search():
     TEST_TEXT = """
   Please note this solicitation is not ready to be issued as of this date. The Embassy of the United States in Tokyo, Japan, will launch the solicitation on the SAM.gov website when it is available. The Government may award the Purchase Order based on the initial quotation without discussion. The resultant contract/Purchase Order will be firm fixed price.? The Government is planning a pre-quotation conference and the date for this conference will be in the solicitation. All contractors shall be registered in the SAM (System for Award Management) Database https://www.sam.gov prior to submitting a quotation pursuant to FAR provision 52.204-7. Therefore, prospective quoters are required to register prior to the submittal of quotations. Electronic Submission/Responses: This opportunity allows for electronic responses. Please submit your quote prior to the response date and time. Please ensure your email with your quote does not exceed 15MB, if it does then you might have to send more than one email."""
     
-    TEST_TEXT = "llm"
-    
+    TEST_TEXT = 'cancer drug trials'
+    TEST_TEXT = "defence embedded firmware llm"
+
     results = search_demand_database(TEST_TEXT,tables=['api_traxn'])
 
     return

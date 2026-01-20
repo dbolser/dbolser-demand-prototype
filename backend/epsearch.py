@@ -5,15 +5,21 @@ load_dotenv()
 
 import os
 
+
 def api_search(search_term,search_function):
 
     status,results = globals()[search_function](search_term)
 
     if status:
-        print(len(results))
+        print(results['total_count'])
 
-        if len(results) > 0:
-            print(results)
+        if results['total_count'] > 0:
+
+            with open('./tmp/data.json', 'w') as f:
+                json.dump(results, f, indent=4)
+
+
+            
 
 
     return
@@ -76,7 +82,13 @@ def usa_grants(search_term):
 
             opportunities = opportunities + data["data"]
             if len(data["data"]) < page_size:
-                return True,opportunities
+
+                allResult =  {
+                        "result": opportunities,
+                        "total_count": len(opportunities)
+                    }
+
+                return True,allResult
         else:
             return False,None
 
