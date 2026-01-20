@@ -3,6 +3,8 @@ import json
 from dotenv import load_dotenv
 load_dotenv()
 
+from newsapi import NewsApiClient
+
 import os
 
 
@@ -17,9 +19,6 @@ def api_search(search_term,search_function):
 
             with open('./tmp/data.json', 'w') as f:
                 json.dump(results, f, indent=4)
-
-
-            
 
 
     return
@@ -160,8 +159,46 @@ def test_tracxn():
         print(allResult)
 
 
+#03 - NEWS API 
+
+def news_api(searchquery):
+
+    API_KEY = os.getenv("API_KEY_NEWS_API")
+
+    # Init
+    newsapi = NewsApiClient(api_key=API_KEY)
+
+    all_articles = newsapi.get_everything(q='neural network accelerators',
+                                        from_param='2025-12-25',
+                                        to='2026-01-20',
+                                        language='en',
+                                        sort_by='relevancy',
+                                        page=1)
+    
+    article = all_articles['articles'][3]
+
+
+    print(all_articles.keys())
+    print(all_articles['totalResults'])
+    print(article)
+
+    with open('./tmp/news_api.json', 'w') as f:
+        json.dump(all_articles, f, indent=4)
+
+    return
+
+
+def test_newsapi():
+
+
+    news_api('bitcoin')
+
+
+    return
+
+
 if __name__ == "__main__":
 
-    test_usa_grants()
+    test_newsapi()
 
 
