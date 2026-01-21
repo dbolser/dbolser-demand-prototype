@@ -12,8 +12,6 @@ def api_search(search_term,search_function):
     status,results = globals()[search_function](search_term)
 
     if status:
-        print(results['total_count'])
-
         if results['total_count'] > 0:
 
             with open('./tmp/data.json', 'w') as f:

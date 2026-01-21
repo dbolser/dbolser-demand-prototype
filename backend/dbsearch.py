@@ -207,7 +207,7 @@ def test_search():
     
     TEST_TEXT = 'cancer drug trials'
 
-    results = search_demand_database(TEST_TEXT,tables=['api_grants_gov_us'])
+    results = search_demand_database(TEST_TEXT,tables=['api_news_api'])
 
     return
 
