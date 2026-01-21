@@ -3,8 +3,6 @@ import json
 from dotenv import load_dotenv
 load_dotenv()
 
-from newsapi import NewsApiClient
-
 import os
 
 
@@ -165,25 +163,42 @@ def news_api(searchquery):
 
     API_KEY = os.getenv("API_KEY_NEWS_API")
 
-    # Init
-    newsapi = NewsApiClient(api_key=API_KEY)
+    url = 'https://newsapi.org/v2/everything'
 
-    all_articles = newsapi.get_everything(q='neural network accelerators',
-                                        from_param='2025-12-25',
-                                        to='2026-01-20',
-                                        language='en',
-                                        sort_by='relevancy',
-                                        page=1)
-    
-    article = all_articles['articles'][3]
+    pageSize = 100
+    page = 1
 
+    params = {
+        'q': searchquery,
+        'apiKey': API_KEY,
+        'sortBy': 'relevancy',
+        'pageSize':pageSize,
+        'page':page
+    }
 
-    print(all_articles.keys())
-    print(all_articles['totalResults'])
-    print(article)
+    try:
+        response = requests.get(url, params=params)
+        response.raise_for_status() # Raises an error for 4xx or 5xx responses
+        data = response.json()
 
-    with open('./tmp/news_api.json', 'w') as f:
-        json.dump(all_articles, f, indent=4)
+        if response.status_code == 200:
+
+            print(data.keys())
+            
+            print(f"Found {data['totalResults']} articles.")
+            print(len(data['articles']))
+            # Process the first article title
+            if data['articles']:
+                print("Latest popular headline:", data['articles'][0]['title'])
+                print("Latest popular headline:", data['articles'][1]['title'])
+
+        else:
+
+            print(response.status_code)
+
+    except requests.exceptions.RequestException as e:
+        print(f"An error occurred: {e}")
+
 
     return
 

@@ -29,6 +29,7 @@ def search_demand_database(text,tables=[DB_TABLE]):
     id_to_type = {item["id"]: item["type"] for item in DATATABLES}
     id_to_index = [item["id"] for item in DATATABLES]
 
+    e = gen_embedding(text)
 
     formatted_results = []
     
@@ -36,8 +37,7 @@ def search_demand_database(text,tables=[DB_TABLE]):
 
         type = id_to_type.get(table)
 
-        if type == "postresql":
-
+        if type == "postgressql":
 
             results = perform_search(e,table=table,mapping=id_to_map.get(table))
             for r in results:
