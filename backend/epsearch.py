@@ -1,5 +1,6 @@
 import requests
 import json
+import time
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -161,52 +162,94 @@ def test_tracxn():
 
 def news_api(searchquery):
 
+    # Only returns first page need to upgrade API
+
     API_KEY = os.getenv("API_KEY_NEWS_API")
+
+    opportunities = []
 
     url = 'https://newsapi.org/v2/everything'
 
-    pageSize = 100
+    page_size = 100
     page = 1
-
     params = {
-        'q': searchquery,
-        'apiKey': API_KEY,
-        'sortBy': 'relevancy',
-        'pageSize':pageSize,
-        'page':page
-    }
+            'q': searchquery,
+            'apiKey': API_KEY,
+            'sortBy': 'relevancy',
+            'pageSize':page_size,
+            'page':page
+            }
 
-    try:
+    for page in range(1,2):
+
+        params['page'] = page 
         response = requests.get(url, params=params)
-        response.raise_for_status() # Raises an error for 4xx or 5xx responses
-        data = response.json()
 
         if response.status_code == 200:
-
-            print(data.keys())
             
-            print(f"Found {data['totalResults']} articles.")
-            print(len(data['articles']))
-            # Process the first article title
-            if data['articles']:
-                print("Latest popular headline:", data['articles'][0]['title'])
-                print("Latest popular headline:", data['articles'][1]['title'])
+            data = response.json()
+            opportunities = opportunities + data["articles"]
 
+            if len(data["articles"]) < page_size:
+
+                allResult =  {
+                    "result": opportunities,
+                    "total_count": data['totalResults']
+                    }
+                
+                return True,allResult
+            
         else:
+            return False,None
+        
+def news_api_dev(searchquery):
 
-            print(response.status_code)
+    # Only returns first page need to upgrade API
 
-    except requests.exceptions.RequestException as e:
-        print(f"An error occurred: {e}")
+    API_KEY = os.getenv("API_KEY_NEWS_API")
+
+    opportunities = []
+
+    url = 'https://newsapi.org/v2/everything'
+
+    page_size = 100
+    page = 1
+    params = {
+            'q': searchquery,
+            'apiKey': API_KEY,
+            'sortBy': 'relevancy',
+            'pageSize':page_size,
+            'page':page
+            }
 
 
-    return
+    params['page'] = page 
+    response = requests.get(url, params=params)
 
+    if response.status_code == 200:
+        
+        data = response.json()
+        opportunities = opportunities + data["articles"]
 
+        allResult =  {
+            "result": opportunities,
+            "total_count": data['totalResults']
+            }
+            
+        return True,allResult
+        
+    else:
+        return False,None
+        
+            
 def test_newsapi():
 
 
-    news_api('bitcoin')
+    s,r = news_api_dev('bitcoin')
+
+    if s:
+        print(r['total_count'])
+        print(r['result'][0])
 
 
     return
