@@ -12,6 +12,7 @@ def api_search(search_term,search_function):
 
     status,results = globals()[search_function](search_term)
 
+    res = []
 
     if status:
         if results['total_count'] > 0:
@@ -20,8 +21,6 @@ def api_search(search_term,search_function):
     else:
         return []
     
-
-
 # 01 - USA - GRANTS
 
 def map_usa_grants(source_data):
