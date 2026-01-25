@@ -2,7 +2,7 @@
     "id": "api_news_api",
     "name": "NEWS - API",
     "type": "api",
-    "enabled": false,
+    "enabled": true,
     "map":null,
     "map_details":null,
     "search":"keyword",

@@ -2,7 +2,7 @@
     "id": "api_grants_gov_us",
     "name": "USA - Open Grants - API",
     "type": "api",
-    "enabled": false,
+    "enabled": true,
     "map":null,
     "map_details":null,
     "search":"keyword",
