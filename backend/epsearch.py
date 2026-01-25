@@ -140,6 +140,39 @@ def test_usa_grants():
 
 #02 - TRACXN
 
+def map_company_profile(company_data):
+    """
+    Maps a nested company profile dictionary (e.g., from Tracxn) 
+    to a flat project/funding schema.
+    """
+    
+    # 1. Handle Description: Source is a dict with 'long' and 'short' keys
+    desc_data = company_data.get('description', {})
+    # Prefer 'long', fall back to 'short', or use the string itself if it's not a dict
+    if isinstance(desc_data, dict):
+        description_text = desc_data.get('long') or desc_data.get('short')
+    else:
+        description_text = str(desc_data) if desc_data else None
+
+    # 2. Handle Link: Prefer the company website, fall back to the platform profile URL
+    website_info = company_data.get('websiteInfo', {})
+    primary_link = website_info.get('url') or company_data.get('tracxnUrl')
+
+    # 3. Construct the mapped dictionary
+    return {
+        "id": company_data.get('id'),
+        "title": company_data.get('name'),
+        "stage": company_data.get('stage'),
+        "funder": None,       # Data lists "isFunded": False, so no funder exists
+        "closingdate": None,  # Not applicable for company profiles
+        "value": None,        # No valuation or funding amount provided
+        "description": description_text,
+        "contact": None,      # No specific contact person listed
+        "email": None,        # Not provided in source
+        "phone": None,        # Not provided in source
+        "link": primary_link
+    }
+
 def tracxn(searchquery):
 
     accessToken = os.getenv("API_TOKEN_TRACXN")
@@ -167,7 +200,13 @@ def tracxn(searchquery):
         if res.status_code == 200:
             result = res.json()
             totalCount = result['total_count']
-            allResult["result"].extend(result["result"])
+
+            rt = []
+            for o in result["result"]:
+                rt.append(map_company_profile(o))
+
+            allResult["result"].extend(rt)
+            
             i += 20
         else:
             totalCount = 0
@@ -199,6 +238,37 @@ def test_tracxn():
 
 
 #03 - NEWS API 
+
+def map_article_to_schema(article_data):
+    """
+    Maps a news article dictionary to a specific funding/project schema.
+    """
+    
+    # helper to check for common funders in text if not explicitly present
+    def extract_potential_funder(text):
+        common_funders = ["NHS", "UKRI", "Wellcome Trust", "NIHR"]
+        if text:
+            for funder in common_funders:
+                if funder in text:
+                    return funder
+        return None
+
+    # Mapping logic
+    mapped_record = {
+        "id": article_data.get('source', {}).get('id'),
+        "title": article_data.get('title'),
+        "stage": None, # News articles rarely contain stage data (e.g. "Discovery", "Clinical")
+        "funder": extract_potential_funder(article_data.get('title')), 
+        "closingdate": None,
+        "value": None,
+        "description": article_data.get('description'),
+        "contact": article_data.get('author'),
+        "email": None,
+        "phone": None,
+        "link": article_data.get('url')
+    }
+    
+    return mapped_record
 
 def news_api(searchquery):
 
@@ -232,8 +302,13 @@ def news_api(searchquery):
 
             if len(data["articles"]) < page_size:
 
+                op = []
+
+                for o in opportunities:
+                    op.append(map_article_to_schema(o))
+
                 allResult =  {
-                    "result": opportunities,
+                    "result": op,
                     "total_count": data['totalResults']
                     }
                 
@@ -297,7 +372,7 @@ def test_newsapi():
 
 if __name__ == "__main__":
 
-    res = api_search("clinical trials cancer",'usa_grants')
+    res = api_search("clinical trials cancer",'tracxn')
 
     r = res[0]
 
