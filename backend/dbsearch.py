@@ -55,8 +55,14 @@ def search_demand_database(text,tables=[DB_TABLE]):
 
             function = DATATABLES[index]['function']
 
-            api_search(text,function)
+            results = api_search(text,function)
 
+            for r in results:
+
+                r['score'] = 1.0
+                r['table'] = table
+                r['tablename'] = id_to_name.get(table)
+                formatted_results.append(r)
 
         else:
             pass

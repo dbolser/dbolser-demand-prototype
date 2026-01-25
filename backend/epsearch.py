@@ -3,6 +3,7 @@ import json
 import time
 from dotenv import load_dotenv
 load_dotenv()
+import re
 
 import os
 
@@ -11,16 +12,51 @@ def api_search(search_term,search_function):
 
     status,results = globals()[search_function](search_term)
 
+
     if status:
         if results['total_count'] > 0:
+            res = results['result']
+        return  res
+    else:
+        return []
+    
 
-            with open('./tmp/data.json', 'w') as f:
-                json.dump(results, f, indent=4)
-
-
-    return
 
 # 01 - USA - GRANTS
+
+def map_usa_grants(source_data):
+    """
+    Maps raw grant data to a simplified schema.
+    """
+    
+    # Extract the nested summary dictionary safely
+    summary = source_data.get('summary', {})
+    
+    # Logic to determine the best available closing date
+    closing_date = source_data.get('close_date')
+    if not closing_date:
+        closing_date = source_data.get('forecasted_close_date')
+
+    # Helper to remove HTML tags from description
+    raw_description = summary.get('summary_description', '')
+    clean_description = None
+    if raw_description:
+        clean_description = re.sub(r'<[^>]+>', '', raw_description)
+
+    # Construct the target dictionary
+    return {
+        "id": source_data.get('opportunity_number'),
+        "title": source_data.get('opportunity_title'),
+        "stage": source_data.get('opportunity_status'),
+        "funder": source_data.get('agency_name'),
+        "closingdate": closing_date,
+        "value": summary.get('award_ceiling'),
+        "description": clean_description,
+        "contact": summary.get('agency_contact_description'),
+        "email": summary.get('agency_email_address'),
+        "phone": None,  # Phone data is not present in the source keys
+        "link": summary.get('additional_info_url')
+    }
 
 def usa_grants(search_term):
 
@@ -79,9 +115,15 @@ def usa_grants(search_term):
             opportunities = opportunities + data["data"]
             if len(data["data"]) < page_size:
 
+                op = []
+
+                for o in opportunities:
+
+                    op.append(map_usa_grants(o))
+
                 allResult =  {
-                        "result": opportunities,
-                        "total_count": len(opportunities)
+                        "result": op,
+                        "total_count": len(op)
                     }
 
                 return True,allResult
@@ -94,7 +136,7 @@ def test_usa_grants():
     status,results = usa_grants("clinical trials cancer")
 
     if status:
-        print(len(results))
+        print(results['total_count'])
 
 #02 - TRACXN
 
@@ -255,6 +297,12 @@ def test_newsapi():
 
 if __name__ == "__main__":
 
-    test_newsapi()
+    res = api_search("clinical trials cancer",'usa_grants')
+
+    r = res[0]
+
+    print(r.keys())
+
+    print(r)
 
 
