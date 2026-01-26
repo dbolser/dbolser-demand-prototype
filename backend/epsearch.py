@@ -44,7 +44,6 @@ def map_usa_grants(source_data):
 
     # Construct the target dictionary
     return {
-        "id": source_data.get('opportunity_number'),
         "title": source_data.get('opportunity_title'),
         "stage": source_data.get('opportunity_status'),
         "funder": source_data.get('agency_name'),
@@ -159,7 +158,6 @@ def map_company_profile(company_data):
 
     # 3. Construct the mapped dictionary
     return {
-        "id": company_data.get('id'),
         "title": company_data.get('name'),
         "stage": company_data.get('stage'),
         "funder": None,       # Data lists "isFunded": False, so no funder exists
@@ -254,7 +252,6 @@ def map_article_to_schema(article_data):
 
     # Mapping logic
     mapped_record = {
-        "id": article_data.get('source', {}).get('id'),
         "title": article_data.get('title'),
         "stage": None, # News articles rarely contain stage data (e.g. "Discovery", "Clinical")
         "funder": extract_potential_funder(article_data.get('title')), 
@@ -368,15 +365,34 @@ def test_newsapi():
 
     return
 
+def test_multiple():
+
+    search_terms = "clinical trials cancer"
+
+    functions = ['usa_grants','tracxn','news_api']
+
+    total = 0
+
+
+    for f in functions:
+
+        res = api_search(search_terms,f)
+
+        r = res[0]
+
+        print(r)
+        print()
+
+        total = total + len(res)
+
+
+    print()
+    print("Total: ",total)
+
+    return
+
 
 if __name__ == "__main__":
 
-    res = api_search("clinical trials cancer",'tracxn')
 
-    r = res[0]
-
-    print(r.keys())
-
-    print(r)
-
-
+    test_multiple()
