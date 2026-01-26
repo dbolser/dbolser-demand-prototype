@@ -32,6 +32,8 @@ def search_demand_database(text,tables=[DB_TABLE]):
     e = gen_embedding(text)
 
     formatted_results = []
+
+    epsearch_id = 0
     
     for table in tables:
 
@@ -59,10 +61,13 @@ def search_demand_database(text,tables=[DB_TABLE]):
 
             for r in results:
 
+                r['id'] = epsearch_id
                 r['score'] = 1.0
                 r['table'] = table
                 r['tablename'] = id_to_name.get(table)
                 formatted_results.append(r)
+
+                epsearch_id = epsearch_id + 1
 
         else:
             pass
