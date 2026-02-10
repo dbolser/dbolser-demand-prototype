@@ -1,22 +1,24 @@
-
 import requests
 import json
-import uuid
 import os
+import argparse
 from dotenv import load_dotenv
 
 load_dotenv()
 
-LOCAL = True
-
-
-if LOCAL:
-    BASE_URL = "http://localhost:7071/api"
-    headers = {"Content-Type": "application/json"}
-else:
-    AUTH_KEY = os.environ.get("AZURE_FUNCTION_KEY")
-    BASE_URL="https://functestapp4608.azurewebsites.net/api"
-    headers = {"Content-Type": "application/json", "x-functions-key": AUTH_KEY}
+def get_base_url_and_headers(env):
+    if env == "local":
+        base_url = "http://localhost:7071/api"
+        headers = {"Content-Type": "application/json"}
+    elif env == "main":
+        auth_key = os.environ.get("AZURE_FUNCTION_KEY")
+        if not auth_key:
+            raise ValueError("AZURE_FUNCTION_KEY not found in environment variables for 'main' environment.")
+        base_url = "https://functestapp4608.azurewebsites.net/api"
+        headers = {"Content-Type": "application/json", "x-functions-key": auth_key}
+    else:
+        raise ValueError(f"Unknown environment: {env}. Use 'local' or 'main'.")
+    return base_url, headers
 
 # Shared data between tests
 shared_data = {}
@@ -31,6 +33,10 @@ def print_test_result(test_name, response):
         print(f"Response: {response.text}")
     print("-" * (len(test_name) + 8))
     print()
+
+# Global variables for BASE_URL and headers, set after argument parsing
+BASE_URL = ""
+headers = {}
 
 def test_01_create_org():
     """Test 01: Create New Organization"""
@@ -199,6 +205,13 @@ def test_10_fetch_report_B():
     assert "report" in response.json()
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Run API tests against local or main environment.")
+    parser.add_argument("--env", type=str, default="local", choices=["local", "main"],
+                        help="Specify the environment to test against: 'local' or 'main'.")
+    args = parser.parse_args()
+
+    BASE_URL, headers = get_base_url_and_headers(args.env)
+
     test_01_create_org()
     test_02_create_portfolio()
     test_03_add_records()
@@ -207,7 +220,7 @@ if __name__ == "__main__":
     test_05_get_demand_sources()
     test_06_analyze_portfolio()
     test_07_get_portfolio_scores_A()
-    test_07_get_portfolio_scores_A()
+    test_07_get_portfolio_scores_B()
     test_08_get_report_types()
     test_09_generate_report()
     test_10_fetch_report_A()
