@@ -14,7 +14,7 @@ def get_base_url_and_headers(env):
         auth_key = os.environ.get("AZURE_FUNCTION_KEY")
         if not auth_key:
             raise ValueError("AZURE_FUNCTION_KEY not found in environment variables for 'main' environment.")
-        base_url = "https://functestapp4608.azurewebsites.net/api"
+        base_url = os.environ.get("AZURE_FUNCTION_URL")
         headers = {"Content-Type": "application/json", "x-functions-key": auth_key}
     else:
         raise ValueError(f"Unknown environment: {env}. Use 'local' or 'main'.")
@@ -205,6 +205,8 @@ def test_10_fetch_report_B():
     assert "report" in response.json()
 
 if __name__ == "__main__":
+
+    
     parser = argparse.ArgumentParser(description="Run API tests against local or main environment.")
     parser.add_argument("--env", type=str, default="local", choices=["local", "main"],
                         help="Specify the environment to test against: 'local' or 'main'.")
