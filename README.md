@@ -2,8 +2,14 @@
 
 Prototype demand model with database creation, brackend services and front-end prototype interface.
 
-# Experimental Architecture
+Updated to use AZURE services.
 
-Outline of prototype system under development.
+# Experimental Architecture 
 
-![Experimenyal Architetcure](fig/system.png)
+Outline of prototype system under development when using ETL. 
+
+![Experimenyal Architecture V2](fig/system-v2.png)
+
+Outline of prototype system under developemnt using on-demand searc.
+
+![Experimenyal Architecture V3](fig/system-v3.png)

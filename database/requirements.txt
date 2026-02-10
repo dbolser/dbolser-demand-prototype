@@ -1,9 +1,0 @@
-beautifulsoup4==4.14.3
-boto3==1.42.9
-botocore==1.42.9
-multidict==6.7.0
-pandas==2.3.3
-psycopg2_binary==2.9.11
-python-dotenv==1.2.1
-python_dateutil==2.9.0.post0
-SQLAlchemy==2.0.45
