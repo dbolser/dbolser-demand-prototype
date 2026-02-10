@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Full API Lifecycle Tester</title>
+    <style>
+        :root { --primary: #0078d4; --success: #107c10; --error: #a4262c; --bg: #f3f2f1; --console-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; height: 100vh; display: flex; flex-direction: column; }
+        .header { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .config-grid { display: grid; grid-template-columns: 1fr 1.5fr 1fr 1fr; gap: 15px; align-items: end; }
+        .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; flex-grow: 1; overflow: hidden; }
+        .test-panel { background: white; border-radius: 8px; padding: 15px; overflow-y: auto; }
+        .test-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; font-size: 13px; }
+        .console { background: var(--console-bg); color: #d4d4d4; padding: 20px; border-radius: 8px; font-family: 'Cascadia Code', monospace; overflow-y: auto; font-size: 12px; }
+        .log-entry { margin-bottom: 30px; border-left: 4px solid #444; padding-left: 15px; }
+        .log-header { font-size: 14px; font-weight: bold; color: #569cd6; margin-bottom: 10px; display: block; }
+        .io-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .io-box { background: #2d2d2d; padding: 10px; border-radius: 4px; position: relative; border: 1px solid #333; }
+        .io-label { position: absolute; top: -10px; left: 10px; background: #444; padding: 2px 8px; font-size: 10px; border-radius: 4px; color: #fff; }
+        pre { margin: 0; white-space: pre-wrap; word-break: break-all; }
+        .json-req { color: #9cdcfe; }
+        .json-res { color: #ce9178; }
+        .status-badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+        .idle { background: #eee; color: #666; }
+        .running { background: #fff4ce; color: #8a662e; }
+        .pass { background: #dff6dd; color: #107c10; }
+        .fail { background: #fde7e9; color: #a4262c; }
+        button { padding: 10px; cursor: pointer; border: none; border-radius: 4px; font-weight: 600; transition: 0.2s; }
+        .run-btn { background: var(--primary); color: white; }
+        .run-btn:hover { background: #005a9e; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="config-grid">
+        <div>
+            <label style="font-size:12px; font-weight:bold;">Env</label>
+            <select id="envSelector"><option value="local">Local</option><option value="remote">Azure</option></select>
+        </div>
+        <div>
+            <label style="font-size:12px; font-weight:bold;">x-functions-key</label>
+            <input type="password" id="authKey" style="width:100%; padding:8px;" placeholder="Azure Key">
+        </div>
+        <div style="text-align:center;">
+            <label style="font-size:12px; font-weight:bold;">Stop on Fail</label><br>
+            <input type="checkbox" id="stopOnFail" checked>
+        </div>
+        <button class="run-btn" onclick="runSuite()">Run All Tests</button>
+    </div>
+</div>
+
+<div class="layout">
+    <div class="test-panel" id="testList"></div>
+    <div class="console" id="consoleOutput"></div>
+</div>
+
+<script>
+    let shared = {};
+    const steps = [
+        { id: 1, name: "Create Org", path: "/org", method: "POST" },
+        { id: 2, name: "Create Portfolio", path: "/portfolio", method: "POST" },
+        { id: 3, name: "Add Records", path: "/records", method: "POST" },
+        { id: 4, name: "Get Records (A)", path: "/portfolio-records", method: "POST" },
+        { id: 5, name: "Get Demand Sources", path: "/demand-sources", method: "GET" },
+        { id: 6, name: "Analyze Portfolio", path: "/analyze", method: "POST" },
+        { id: 7, name: "Get Scores (A)", path: "/scores", method: "POST" },
+        { id: 8, name: "Get Report Types", path: "/report-types", method: "GET" },
+        { id: 9, name: "Generate Report", path: "/report", method: "POST" },
+        { id: 10, name: "Fetch Report (A)", path: "/fetch-report", method: "POST" },
+        { id: 11, name: "Fetch Report (B)", path: "/fetch-report", method: "POST" },
+        { id: 12, name: "Get Records (B)", path: "/portfolio-records", method: "POST" },
+        { id: 13, name: "Get Scores (B)", path: "/scores", method: "POST" }
+    ];
+
+    function init() {
+        shared = {};
+        document.getElementById('testList').innerHTML = steps.map(s => `
+            <div class="test-item">
+                <span><b>${s.id}</b>. ${s.name}</span>
+                <span id="st-${s.id}" class="status-badge idle">IDLE</span>
+            </div>
+        `).join('');
+        document.getElementById('consoleOutput').innerHTML = "// Ready to execute API lifecycle...";
+    }
+
+    async function call(path, method, body) {
+        const env = document.getElementById('envSelector').value;
+        const url = (env === 'local' ? "http://localhost:7071/api" : "https://functestapp4608.azurewebsites.net/api") + path;
+        const headers = { "Content-Type": "application/json" };
+        const key = document.getElementById('authKey').value;
+        if (env === 'remote' && key) headers["x-functions-key"] = key;
+
+        const start = performance.now();
+        const response = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+        const duration = (performance.now() - start).toFixed(0);
+        const data = await response.json();
+        return { status: response.status, data, duration };
+    }
+
+    function log(id, name, req, res) {
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        entry.innerHTML = `
+            <span class="log-header">TEST ${id}: ${name} (${res.duration}ms)</span>
+            <div class="io-container">
+                <div class="io-box"><span class="io-label">REQUEST</span><pre class="json-req">${JSON.stringify(req, null, 2) || "No Body"}</pre></div>
+                <div class="io-box"><span class="io-label">RESPONSE [${res.status}]</span><pre class="json-res">${JSON.stringify(res.data, null, 2)}</pre></div>
+            </div>
+        `;
+        document.getElementById('consoleOutput').appendChild(entry);
+    }
+
+    async function runSuite() {
+        init();
+        const stopOnFail = document.getElementById('stopOnFail').checked;
+
+        for (const s of steps) {
+            const badge = document.getElementById(`st-${s.id}`);
+            badge.className = "status-badge running";
+            badge.innerText = "RUNNING";
+
+            let payload = null;
+            // Logic to build payloads based on Step ID
+            if (s.id === 2) payload = { org_uuid: shared.org_uuid };
+            if (s.id === 3) payload = { portfolio_uuid: shared.portfolio_uuid, org_uuid: shared.org_uuid, records: [{title:"WebTest", summary:"Test", record_metadata:{}}] };
+            if (s.id === 4) payload = { portfolio_uuid: "05e5a5cb-72db-4929-ab3c-3bd46bb47129", org_uuid: "94c97924-f612-43e2-92fe-59f5d87d4d58" };
+            if (s.id === 6) payload = { portfolio_uuid: shared.portfolio_uuid, org_uuid: shared.org_uuid, sources: [shared.source_uuid] };
+            if (s.id === 7) payload = { org_uuid: "94c97924-f612-43e2-92fe-59f5d87d4d58", analysis_uuid: "f8e6c61e-aaa2-44bc-b11f-048a22c71df8" };
+            if (s.id === 9) payload = { org_uuid: shared.org_uuid, analysis_uuid: shared.analysis_uuid, report_type: "Executive" };
+            if (s.id === 10) payload = { org_uuid: "94c97924-f612-43e2-92fe-59f5d87d4d58", report_uuid: "cf5799f7-43ca-40f5-ae13-81982f8afafd" };
+            if (s.id === 11) payload = { org_uuid: "ad79b8cf-96ee-4f3c-b264-3919c5541d72", report_uuid: "21b2d7a9-80ec-4555-beae-96804ad0f5bd" };
+            if (s.id === 12) payload = { portfolio_uuid: "3b63de57-e5f1-4185-a533-9e4f4388b5df", org_uuid: "ad79b8cf-96ee-4f3c-b264-3919c5541d72" };
+            if (s.id === 13) payload = { org_uuid: "ad79b8cf-96ee-4f3c-b264-3919c5541d72", analysis_uuid: "333f40dd-6f9b-42d7-a463-287c6eed7a2e" };
+
+            try {
+                const res = await call(s.path, s.method, payload);
+                log(s.id, s.name, payload, res);
+
+                if (res.status >= 200 && res.status < 300) {
+                    badge.className = "status-badge pass"; badge.innerText = "PASS";
+                    // State Management
+                    if (s.id === 1) shared.org_uuid = res.data.org_uuid;
+                    if (s.id === 2) shared.portfolio_uuid = res.data.portfolio_uuid;
+                    if (s.id === 5) shared.source_uuid = res.data.sources[0].uuid;
+                    if (s.id === 6) shared.analysis_uuid = res.data.analysis_uuid;
+                } else {
+                    badge.className = "status-badge fail"; badge.innerText = "FAIL";
+                    if (stopOnFail) break;
+                }
+            } catch (e) {
+                log(s.id, s.name, payload, { status: "ERROR", data: e.message, duration: 0 });
+                badge.className = "status-badge fail"; badge.innerText = "ERROR";
+                if (stopOnFail) break;
+            }
+        }
+    }
+    init();
+</script>
+</body>
+</html>

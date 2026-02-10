@@ -1,0 +1,216 @@
+
+import requests
+import json
+import uuid
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+LOCAL = True
+
+
+if LOCAL:
+    BASE_URL = "http://localhost:7071/api"
+    headers = {"Content-Type": "application/json"}
+else:
+    AUTH_KEY = os.environ.get("AZURE_FUNCTION_KEY")
+    BASE_URL="https://functestapp4608.azurewebsites.net/api"
+    headers = {"Content-Type": "application/json", "x-functions-key": AUTH_KEY}
+
+# Shared data between tests
+shared_data = {}
+
+def print_test_result(test_name, response):
+    """Helper function to print test results."""
+    print(f"--- {test_name} ---")
+    print(f"Status Code: {response.status_code}")
+    try:
+        print(f"Response: {response.json()}")
+    except json.JSONDecodeError:
+        print(f"Response: {response.text}")
+    print("-" * (len(test_name) + 8))
+    print()
+
+def test_01_create_org():
+    """Test 01: Create New Organization"""
+    url = f"{BASE_URL}/org"
+    response = requests.post(url, headers=headers)
+    print_test_result("Test 01: Create New Organization", response)
+    assert response.status_code == 201
+    org_uuid = response.json().get("org_uuid")
+    assert org_uuid
+    shared_data["org_uuid"] = org_uuid
+
+def test_02_create_portfolio():
+    """Test 02: Create New Portfolio"""
+    url = f"{BASE_URL}/portfolio"
+    payload = {"org_uuid": shared_data["org_uuid"]}
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 02: Create New Portfolio", response)
+    assert response.status_code == 201
+    portfolio_uuid = response.json().get("portfolio_uuid")
+    assert portfolio_uuid
+    shared_data["portfolio_uuid"] = portfolio_uuid
+
+def test_03_add_records():
+    """Test 03: Add Records to Portfolio"""
+    url = f"{BASE_URL}/records"
+    payload = {
+        "portfolio_uuid": shared_data["portfolio_uuid"],
+        "org_uuid": shared_data["org_uuid"],
+        "records": [
+            {
+                "title": "Test Record 1",
+                "summary": "This is a test summary.",
+                "record_metadata": {"author": "Test Author"}
+            }
+        ]
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 03: Add Records to Portfolio", response)
+    assert response.status_code == 201
+    record_uuids = response.json().get("record_uuids")
+    assert record_uuids and len(record_uuids) == 1
+    shared_data["record_uuids"] = record_uuids
+
+def test_04_get_portfolio_records_A():
+    """Test 04: Get Portfolio Records"""
+    url = f"{BASE_URL}/portfolio-records"
+    payload = {
+        "portfolio_uuid": "05e5a5cb-72db-4929-ab3c-3bd46bb47129",
+        "org_uuid": "94c97924-f612-43e2-92fe-59f5d87d4d58"
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 04: Get Portfolio Records - A", response)
+    assert response.status_code == 200
+    records = response.json().get("records")
+    assert records and len(records) == 1
+
+def test_04_get_portfolio_records_B():
+    """Test 04: Get Portfolio Records"""
+    url = f"{BASE_URL}/portfolio-records"
+    payload = {
+        "portfolio_uuid": "3b63de57-e5f1-4185-a533-9e4f4388b5df",
+        "org_uuid": "ad79b8cf-96ee-4f3c-b264-3919c5541d72"
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 04: Get Portfolio Records - B", response)
+    assert response.status_code == 200
+    records = response.json().get("records")
+    assert records and len(records) == 2
+
+def test_05_get_demand_sources():
+    """Test 05: Get Demand Sources"""
+    url = f"{BASE_URL}/demand-sources"
+    response = requests.get(url,headers=headers)
+    print_test_result("Test 05: Get Demand Sources", response)
+    assert response.status_code == 200
+    sources = response.json().get("sources")
+    assert sources
+    shared_data["demand_source_uuid"] = sources[0]['uuid']
+
+
+def test_06_analyze_portfolio():
+    """Test 06: Analyze Portfolio"""
+    url = f"{BASE_URL}/analyze"
+    payload = {
+        "portfolio_uuid": shared_data["portfolio_uuid"],
+        "org_uuid": shared_data["org_uuid"],
+        "sources": ['efc9689c-b321-400a-bf7a-361f73e718df']
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 06: Analyze Portfolio", response)
+    assert response.status_code == 200
+    analysis_uuid = response.json().get("analysis_uuid")
+    assert analysis_uuid
+    shared_data["analysis_uuid"] = analysis_uuid
+
+def test_07_get_portfolio_scores_A():
+    """Test 07: Get Portfolio Scores - A"""
+    url = f"{BASE_URL}/scores"
+    payload = {
+        "org_uuid": "94c97924-f612-43e2-92fe-59f5d87d4d58",
+        "analysis_uuid": "f8e6c61e-aaa2-44bc-b11f-048a22c71df8"
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 07: Get Portfolio Scores", response)
+    assert response.status_code == 200
+    assert "analysis_results" in response.json()
+
+def test_07_get_portfolio_scores_B():
+    """Test 07: Get Portfolio Scores - B"""
+    url = f"{BASE_URL}/scores"
+    payload = {
+        "org_uuid": "ad79b8cf-96ee-4f3c-b264-3919c5541d72",
+        "analysis_uuid": '333f40dd-6f9b-42d7-a463-287c6eed7a2e'
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 07: Get Portfolio Scores", response)
+    assert response.status_code == 200
+    assert "analysis_results" in response.json()
+
+def test_08_get_report_types():
+    """Test 08: Get Report Types"""
+    url = f"{BASE_URL}/report-types"
+    response = requests.get(url,headers=headers)
+    print_test_result("Test 08: Get Report Types", response)
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+    shared_data["report_type"] = response.json()[0]
+
+def test_09_generate_report():
+    """Test 09: Generate Report"""
+    url = f"{BASE_URL}/report"
+    payload = {
+        "org_uuid": shared_data["org_uuid"],
+        "analysis_uuid": shared_data["analysis_uuid"],
+        "report_type": "Executive"
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 09: Generate Report", response)
+    assert response.status_code == 201
+    report_uuid = response.json().get("report_uuid")
+    assert report_uuid
+    shared_data["report_uuid"] = report_uuid
+
+def test_10_fetch_report_A():
+    """Test 10: Fetch Report - A"""
+    url = f"{BASE_URL}/fetch-report"
+    payload = {
+        "org_uuid": "94c97924-f612-43e2-92fe-59f5d87d4d58",
+        "report_uuid": "cf5799f7-43ca-40f5-ae13-81982f8afafd"
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 10: Fetch Report - A", response)
+    assert response.status_code == 200
+    assert "report" in response.json()
+
+def test_10_fetch_report_B():
+    """Test 10: Fetch Report - B"""
+    url = f"{BASE_URL}/fetch-report"
+    payload = {
+        "org_uuid": "ad79b8cf-96ee-4f3c-b264-3919c5541d72",
+        "report_uuid": "21b2d7a9-80ec-4555-beae-96804ad0f5bd"
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 10: Fetch Report - B", response)
+    assert response.status_code == 200
+    assert "report" in response.json()
+
+if __name__ == "__main__":
+    test_01_create_org()
+    test_02_create_portfolio()
+    test_03_add_records()
+    test_04_get_portfolio_records_A()
+    test_04_get_portfolio_records_B()
+    test_05_get_demand_sources()
+    test_06_analyze_portfolio()
+    test_07_get_portfolio_scores_A()
+    test_07_get_portfolio_scores_A()
+    test_08_get_report_types()
+    test_09_generate_report()
+    test_10_fetch_report_A()
+    test_10_fetch_report_B()
+
+    print("All tests passed!")
