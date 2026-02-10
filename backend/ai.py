@@ -46,7 +46,7 @@ def aws_bedrock(input_text,
         return embedding
 
     except ClientError as err:
-        message = err.response_body["Error"]["Message"]
+        logging.error(f"Error: {err}")
         
         return None
     

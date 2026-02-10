@@ -1,0 +1,9 @@
+{
+    "id": "demand_v0_beta_dev",
+    "name": "USA - Grants ; Contracts ; SBIR",
+    "enabled": false,
+    "type": "postgressql",
+    "map":null,
+    "map_details":null,
+    "search":"vector"
+}

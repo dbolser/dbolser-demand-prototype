@@ -293,23 +293,27 @@ async function fetchDetails(id, table) {
 
 function renderDetails(item) {
     const container = document.getElementById('details-container');
-    container.innerHTML = `
-        <div class="detail-card">
-            <h3>${item.title}</h3>
-            <hr>
-            <div class="detail-row"><span class="detail-label">Project ID:</span> <span>${item.id}</span></div>
-            <div class="detail-row"><span class="detail-label">Record UUID:</span> <span>${item.uuid}</span></div>
-            <div class="detail-row"><span class="detail-label">Stage:</span> <span>${item.stage}</span></div>
-            <div class="detail-row"><span class="detail-label">Funder:</span> <span>${item.funder}</span></div>
-            <div class="detail-row"><span class="detail-label">Contract Value:</span> <span>${item.value}</span></div>
-            <div class="detail-row"><span class="detail-label">Closing Date:</span> <span>${item.closingdate}</span></div>
-            <div class="detail-row"><span class="detail-label">Link:</span> <span>${item.link}</span></div>
-            <div class="detail-row"><span class="detail-label">Contact:</span> <span>${item.contact}</span></div>
-            <div class="detail-row"><span class="detail-label">Email:</span> <span>${item.email}</span></div>
-            <div class="detail-row"><span class="detail-label">Phone:</span> <span>${item.phone}</span></div>
-            <div class="detail-row"><span class="detail-label">Full Description:</span> <p>${item.description}</p></div>
-        </div>
-    `;
+    let detailsHtml = '<div class="detail-card">';
+
+    if (item.title) {
+        detailsHtml += `<h3>${item.title}</h3><hr>`;
+    }
+
+    for (const key in item) {
+        if (item.hasOwnProperty(key) && key !== 'title') {
+            const label = key.charAt(0).toUpperCase() + key.slice(1);
+            const value = item[key];
+
+            if (key === 'description') {
+                detailsHtml += `<div class="detail-row"><span class="detail-label">${label}:</span> <p>${value}</p></div>`;
+            } else {
+                detailsHtml += `<div class="detail-row"><span class="detail-label">${label}:</span> <span>${value}</span></div>`;
+            }
+        }
+    }
+
+    detailsHtml += '</div>';
+    container.innerHTML = detailsHtml;
 }
 
 // --- 8. Datasources Logic ---
