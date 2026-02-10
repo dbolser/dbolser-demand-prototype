@@ -1,0 +1,13 @@
+import azure.functions as func
+import uuid
+
+from app.api.util import build_response
+from app.services.database import MOCK_DB
+
+org_bp = func.Blueprint()
+
+@org_bp.route(route="org", methods=["POST"], auth_level=func.AuthLevel.FUNCTION)
+def create_org(req: func.HttpRequest) -> func.HttpResponse:
+    org_uuid = str(uuid.uuid4())
+    MOCK_DB["orgs"].add(org_uuid)
+    return build_response({"org_uuid": org_uuid}, status_code=201)
