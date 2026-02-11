@@ -1,14 +1,17 @@
 import os
 import json
+import sys
+import argparse
 from azure.cosmos import CosmosClient, PartitionKey, exceptions
 
 from dotenv import load_dotenv
+
 load_dotenv()
 
-from database.mock_db_data import MOCK_DB
+from mock_db_data import MOCK_DB
 
 DB_URL = os.environ.get("AZURE_COSMOS_ENDPOINT")
-DB_KEY = os.environ.get("AZURE_FUNCTION_KEY")
+DB_KEY = os.environ.get("AZURE_COSMOS_KEY")
 DB_NAME = os.environ.get("AZURE_COMOS_DATABASE_NAME")
 
 def get_cosmos_client():
@@ -20,6 +23,25 @@ def get_cosmos_client():
     # Disable SSL verification for local emulator self-signed certs
 
     return CosmosClient(DB_URL, credential=DB_KEY)
+
+
+def delete_mock_database(database_name="InnovationKeepDB"):
+    """
+    Deletes the specified database and all containers/data within it.
+    """
+    
+    client = get_cosmos_client()
+
+    try:
+        print(f"Attempting to delete database: {database_name}...")
+        client.delete_database(database_name)
+        print(f"Successfully deleted: {database_name}")
+        
+    except exceptions.CosmosResourceNotFoundError:
+        print(f"Operation failed: Database '{database_name}' does not exist.")
+        
+    except exceptions.CosmosHttpResponseError as e:
+        print(f"An error occurred: {e.message}")
 
 def transform_data_for_cosmos(mock_db_data):
     """
@@ -103,13 +125,40 @@ def seed_database(data,database_name):
             container.upsert_item(item)
             print(f"   Upserted {item['id']}")
 
-if __name__ == "__main__":
-    
-    if 'MOCK_DB' not in locals():
-        print("Error: MOCK_DB dictionary not found. Please paste the data block into the script.")
-    else:
-        print("Transforming data...")
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="Azure Cosmos DB Mock Manager",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  python script.py seed     # Initializes and populates the DB
+  python script.py delete   # Wipes the entire database
+        """
+    )
+
+    # Add positional argument for the action
+    parser.add_argument(
+        'action', 
+        choices=['seed', 'delete'], 
+        help="The action you want to perform on the database."
+    )
+
+    # Parse arguments
+    args = parser.parse_args()
+
+    if args.action == 'seed':
+        if 'MOCK_DB' not in globals():
+            print("Error: MOCK_DB dictionary not found in the script script.")
+            sys.exit(1)
+            
         formatted_data = transform_data_for_cosmos(MOCK_DB)
-        print("Connecting to Cosmos DB Emulator...")
-        seed_database(formatted_data,DB_NAME)
-        print("\n\nSUCCESS: Mock Cosmos DB environment is ready.")
+        seed_database(formatted_data,DB_NAME) # You'll need to update seed_database to accept db_name
+        print("\nSUCCESS: Mock Cosmos DB environment is ready.")
+
+    elif args.action == 'delete':
+        print(f"--- Action: Deleting {DB_NAME} ---")
+        delete_mock_database(DB_NAME)
+
+if __name__ == "__main__":
+    main()
