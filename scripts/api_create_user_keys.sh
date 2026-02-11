@@ -1,4 +1,5 @@
 # Variables
+
 RESOURCE_GROUP="Demand"
 APP_NAME="functestapp4608"
 
