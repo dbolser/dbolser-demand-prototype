@@ -84,13 +84,17 @@ PORFOLIOS[PORTFOLIO_02_UUID] = PORTFOLIO_02
 
 # SOURCES
 
-DEMAND_SOURCES = [
-        {"uuid": 'efc9689c-b321-400a-bf7a-361f73e718df', "name": "Grants.Gov", "metadata": {"type": "Internal"}},
-        {"uuid": 'e041b127-eff0-4542-a0fe-d3fc19e7165a', "name": "SBIR.GOV", "metadata": {"type": "Internal"}},
-        {"uuid": 'ad3b7f15-acaa-48fe-a679-630981b01dbf', "name": "UKIR", "metadata": {"type": "Internal"}}
-    ]
+DEMAND_SOURCES = {}
+DEMAND_SOURCES['efc9689c-b321-400a-bf7a-361f73e718df'] = {"name": "Grants.Gov", "metadata": {"type": "Internal"}}
+DEMAND_SOURCES['e041b127-eff0-4542-a0fe-d3fc19e7165a'] =  { "name": "SBIR.GOV", "metadata": {"type": "Internal"}}
+DEMAND_SOURCES['ad3b7f15-acaa-48fe-a679-630981b01dbf'] = {"name": "UKIR", "metadata": {"type": "Internal"}}
 
-REPORT_TYPES =  ["Executive", "Detailed"]
+# REPORT TYPES
+
+REPORT_TYPES = {}
+REPORT_TYPES['e7eaf03d-d290-49c7-b2eb-e31b01ce2fba'] = {"name":"Executive"}
+REPORT_TYPES['a8852e41-d888-403a-9cae-d3e893d5d528'] = {"name":"Detailed"}
+
 
 # SAMPLE PORTFOLIO SCORE
 
@@ -543,7 +547,9 @@ MOCK_DB = {
     "portfolios": PORFOLIOS,  
     "records": RECORDS,     
     "reports": REPORTS,
-    "analysis":ANALYSIS_RESULTS     
+    "analysis":ANALYSIS_RESULTS,
+    "sources":DEMAND_SOURCES,
+    "reporttypes":REPORT_TYPES    
 }
 
 

@@ -53,7 +53,9 @@ def transform_data_for_cosmos(mock_db_data):
         "records": [],
         "portfolios": [],
         "reports": [],
-        "analysis": []
+        "analysis": [],
+        "sources":[],
+        "reporttypes":[]
     }
 
     # 1. Transform ORGS (Set -> List of Objects)
@@ -90,6 +92,20 @@ def transform_data_for_cosmos(mock_db_data):
         doc["id"] = uuid
         doc["doc_type"] = "analysis"
         prepared_data["analysis"].append(doc)
+
+    #6. Transform DEMAND sources
+    for uuid,data in mock_db_data['sources'].items():
+        doc = data.copy()
+        doc["id"] = uuid
+        doc["doc_type"] = "sources"
+        prepared_data["sources"].append(doc)
+
+    #7. Transform Report Types
+    for uuid,data in mock_db_data['reporttypes'].items():
+        doc = data.copy()
+        doc["id"] = uuid
+        doc["doc_type"] = "reporttypes"
+        prepared_data["reporttypes"].append(doc)
 
     return prepared_data
 
