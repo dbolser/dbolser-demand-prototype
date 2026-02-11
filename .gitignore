@@ -216,4 +216,5 @@ tmp.py
 notes.txt
 /tmp/
 *local.settings.json
+*remote.settings.json
 
