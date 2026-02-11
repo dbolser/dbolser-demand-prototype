@@ -215,5 +215,5 @@ __marimo__/
 tmp.py
 notes.txt
 /tmp/
-/backend/local.settings.json
+*local.settings.json
 
