@@ -204,6 +204,114 @@ def test_10_fetch_report_B():
     assert response.status_code == 200
     assert "report" in response.json()
 
+def test_11_error_wrong_org_uuid_for_analysis():
+    """Test 11: Error - Wrong org_uuid for /api/scores (analysis)"""
+    url = f"{BASE_URL}/scores"
+    payload = {
+        "org_uuid": "00000000-0000-0000-0000-000000000000",  # Wrong/fake org_uuid
+        "analysis_uuid": shared_data.get("analysis_uuid", "f8e6c61e-aaa2-44bc-b11f-048a22c71df8")
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 11: Error - Wrong org_uuid for Analysis", response)
+    assert response.status_code in [400, 401, 403, 404], f"Expected error status, got {response.status_code}"
+    print("✓ Test passed: Wrong org_uuid correctly rejected\n")
+
+def test_12_error_wrong_org_uuid_for_portfolio():
+    """Test 12: Error - Wrong org_uuid for /api/portfolio-records"""
+    url = f"{BASE_URL}/portfolio-records"
+    payload = {
+        "portfolio_uuid": shared_data.get("portfolio_uuid", "05e5a5cb-72db-4929-ab3c-3bd46bb47129"),
+        "org_uuid": "00000000-0000-0000-0000-000000000000"  # Wrong/fake org_uuid
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 12: Error - Wrong org_uuid for Portfolio", response)
+    assert response.status_code in [400, 401, 403, 404], f"Expected error status, got {response.status_code}"
+    print("✓ Test passed: Wrong org_uuid correctly rejected\n")
+
+def test_13_error_wrong_org_uuid_for_report():
+    """Test 13: Error - Wrong org_uuid for /api/fetch-report"""
+    url = f"{BASE_URL}/fetch-report"
+    payload = {
+        "org_uuid": "00000000-0000-0000-0000-000000000000",  # Wrong/fake org_uuid
+        "report_uuid": shared_data.get("report_uuid", "cf5799f7-43ca-40f5-ae13-81982f8afafd")
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 13: Error - Wrong org_uuid for Report", response)
+    assert response.status_code in [400, 401, 403, 404], f"Expected error status, got {response.status_code}"
+    print("✓ Test passed: Wrong org_uuid correctly rejected\n")
+
+def test_14_error_incomplete_analysis():
+    """Test 14: Error - Fetch incomplete/non-existent analysis"""
+    url = f"{BASE_URL}/scores"
+    payload = {
+        "org_uuid": shared_data.get("org_uuid"),
+        "analysis_uuid": "99999999-9999-9999-9999-999999999999"  # Non-existent analysis
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 14: Error - Incomplete/Non-existent Analysis", response)
+    # Should return error for non-existent analysis or indicate it's not ready
+    assert response.status_code in [404, 400, 202, 425], f"Expected error/pending status, got {response.status_code}"
+    print("✓ Test passed: Incomplete analysis correctly handled\n")
+
+def test_14b_error_analysis_in_progress():
+    """Test 14b: Error - Fetch analysis that is initialized but not complete"""
+    # Step 1: Trigger a new analysis
+    analyze_url = f"{BASE_URL}/analyze"
+    analyze_payload = {
+        "portfolio_uuid": shared_data.get("portfolio_uuid"),
+        "org_uuid": shared_data.get("org_uuid"),
+        "sources": ['efc9689c-b321-400a-bf7a-361f73e718df']
+    }
+    analyze_response = requests.post(analyze_url, data=json.dumps(analyze_payload), headers=headers)
+    print_test_result("Test 14b: Trigger New Analysis", analyze_response)
+
+    if analyze_response.status_code != 200:
+        print(f"⚠ Warning: Analysis creation failed with status {analyze_response.status_code}")
+        return
+
+    new_analysis_uuid = analyze_response.json().get("analysis_uuid")
+    assert new_analysis_uuid, "No analysis_uuid returned from /analyze"
+    print(f"Created analysis: {new_analysis_uuid}")
+
+    # Step 2: Immediately try to fetch scores (should not be ready yet)
+    scores_url = f"{BASE_URL}/scores"
+    scores_payload = {
+        "org_uuid": shared_data.get("org_uuid"),
+        "analysis_uuid": new_analysis_uuid
+    }
+    scores_response = requests.post(scores_url, data=json.dumps(scores_payload), headers=headers)
+    print_test_result("Test 14b: Fetch In-Progress Analysis Scores", scores_response)
+
+    # Should return pending/processing status or error indicating analysis not complete
+    # Common status codes: 202 (Accepted/Processing), 425 (Too Early), 404 (Not Ready), 400 (Bad Request with message)
+    assert scores_response.status_code in [202, 425, 404, 400, 503], \
+        f"Expected in-progress/pending status, got {scores_response.status_code}"
+
+    # Check if response indicates the analysis is not complete
+    response_data = scores_response.json() if scores_response.headers.get('content-type', '').startswith('application/json') else {}
+    if 'status' in response_data:
+        print(f"Analysis status: {response_data.get('status')}")
+    if 'message' in response_data:
+        print(f"Message: {response_data.get('message')}")
+
+    print("✓ Test passed: In-progress analysis correctly identified as not complete\n")
+
+    # Store the new analysis UUID in case we want to check it later
+    shared_data["incomplete_analysis_uuid"] = new_analysis_uuid
+
+def test_15_error_incomplete_report():
+    """Test 15: Error - Fetch incomplete/non-existent report"""
+    url = f"{BASE_URL}/fetch-report"
+    payload = {
+        "org_uuid": shared_data.get("org_uuid"),
+        "report_uuid": "99999999-9999-9999-9999-999999999999"  # Non-existent report
+    }
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print_test_result("Test 15: Error - Incomplete/Non-existent Report", response)
+    # Should return error for non-existent report or indicate it's not ready
+    assert response.status_code in [404, 400, 202, 425], f"Expected error/pending status, got {response.status_code}"
+    print("✓ Test passed: Incomplete report correctly handled\n")
+
 if __name__ == "__main__":
 
     
@@ -227,5 +335,16 @@ if __name__ == "__main__":
     test_09_generate_report()
     test_10_fetch_report_A()
     test_10_fetch_report_B()
+
+    # Error handling tests
+    print("\n" + "="*50)
+    print("Running Error Handling Tests")
+    print("="*50 + "\n")
+    test_11_error_wrong_org_uuid_for_analysis()
+    test_12_error_wrong_org_uuid_for_portfolio()
+    test_13_error_wrong_org_uuid_for_report()
+    test_14_error_incomplete_analysis()
+    test_14b_error_analysis_in_progress()
+    test_15_error_incomplete_report()
 
     print("All tests passed!")
