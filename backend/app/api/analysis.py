@@ -70,7 +70,7 @@ def get_portfolio_scores(req: func.HttpRequest) -> func.HttpResponse:
         return build_response({"error": "Org_uuid does not match analysis record"}, status_code=404)
     
     if analysis_results["status"] != process_state.complete:
-        return build_response({"error": "Report not ready"}, status_code=404)
+        return build_response({"error": "Analysis not ready"}, status_code=404)
 
 
     return build_response(analysis_results)
