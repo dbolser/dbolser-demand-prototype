@@ -253,6 +253,52 @@ def test_14_error_incomplete_analysis():
     assert response.status_code in [404, 400, 202, 425], f"Expected error/pending status, got {response.status_code}"
     print("✓ Test passed: Incomplete analysis correctly handled\n")
 
+def test_14b_error_analysis_in_progress():
+    """Test 14b: Error - Fetch analysis that is initialized but not complete"""
+    # Step 1: Trigger a new analysis
+    analyze_url = f"{BASE_URL}/analyze"
+    analyze_payload = {
+        "portfolio_uuid": shared_data.get("portfolio_uuid"),
+        "org_uuid": shared_data.get("org_uuid"),
+        "sources": ['efc9689c-b321-400a-bf7a-361f73e718df']
+    }
+    analyze_response = requests.post(analyze_url, data=json.dumps(analyze_payload), headers=headers)
+    print_test_result("Test 14b: Trigger New Analysis", analyze_response)
+
+    if analyze_response.status_code != 200:
+        print(f"⚠ Warning: Analysis creation failed with status {analyze_response.status_code}")
+        return
+
+    new_analysis_uuid = analyze_response.json().get("analysis_uuid")
+    assert new_analysis_uuid, "No analysis_uuid returned from /analyze"
+    print(f"Created analysis: {new_analysis_uuid}")
+
+    # Step 2: Immediately try to fetch scores (should not be ready yet)
+    scores_url = f"{BASE_URL}/scores"
+    scores_payload = {
+        "org_uuid": shared_data.get("org_uuid"),
+        "analysis_uuid": new_analysis_uuid
+    }
+    scores_response = requests.post(scores_url, data=json.dumps(scores_payload), headers=headers)
+    print_test_result("Test 14b: Fetch In-Progress Analysis Scores", scores_response)
+
+    # Should return pending/processing status or error indicating analysis not complete
+    # Common status codes: 202 (Accepted/Processing), 425 (Too Early), 404 (Not Ready), 400 (Bad Request with message)
+    assert scores_response.status_code in [202, 425, 404, 400, 503], \
+        f"Expected in-progress/pending status, got {scores_response.status_code}"
+
+    # Check if response indicates the analysis is not complete
+    response_data = scores_response.json() if scores_response.headers.get('content-type', '').startswith('application/json') else {}
+    if 'status' in response_data:
+        print(f"Analysis status: {response_data.get('status')}")
+    if 'message' in response_data:
+        print(f"Message: {response_data.get('message')}")
+
+    print("✓ Test passed: In-progress analysis correctly identified as not complete\n")
+
+    # Store the new analysis UUID in case we want to check it later
+    shared_data["incomplete_analysis_uuid"] = new_analysis_uuid
+
 def test_15_error_incomplete_report():
     """Test 15: Error - Fetch incomplete/non-existent report"""
     url = f"{BASE_URL}/fetch-report"
@@ -298,6 +344,7 @@ if __name__ == "__main__":
     test_12_error_wrong_org_uuid_for_portfolio()
     test_13_error_wrong_org_uuid_for_report()
     test_14_error_incomplete_analysis()
+    test_14b_error_analysis_in_progress()
     test_15_error_incomplete_report()
 
     print("All tests passed!")
