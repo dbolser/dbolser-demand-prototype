@@ -44,6 +44,9 @@ def add_records(req: func.HttpRequest) -> func.HttpResponse:
     # Get current portfolio to append records
     portfolio = db.get_portfolio(portfolio_uuid)
 
+    if portfolio["org_uuid"] != org_uuid:
+        return build_response({"error": "Org_uuid does not match potfolio record"}, status_code=404)
+
     for item in records_data:
         record_uuid = str(uuid.uuid4())
         record_entry = {
@@ -77,6 +80,11 @@ def get_portfolio_records(req: func.HttpRequest) -> func.HttpResponse:
         return build_response({"error": "Valid portfolio_uuid required in body"}, status_code=404)
 
     portfolio = db.get_portfolio(portfolio_uuid)
+
+    if portfolio["org_uuid"] != org_uuid:
+        return build_response({"error": "Org_uuid does not match potfolio record"}, status_code=404)
+
+
     record_uuids = portfolio["records"]
     records_list = db.get_records_by_ids(record_uuids)
 
