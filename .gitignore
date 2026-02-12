@@ -217,4 +217,7 @@ notes.txt
 /tmp/
 *local.settings.json
 *remote.settings.json
+*.funcignore
+*.vscode
+
 
