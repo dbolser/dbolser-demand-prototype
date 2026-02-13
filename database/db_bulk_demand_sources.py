@@ -47,25 +47,29 @@ class datasource:
     def get_single_embedding(self, target_index):
         with np.load(self.path_vectors, mmap_mode='r') as archive:
             return archive['embeddings'][target_index]
+        
+    def stream_records(self):
+
+        with open(self.path_records, 'rb') as f_json, \
+            np.load(self.path_vectors, mmap_mode='r') as npz_archive:
+            np_data = npz_archive['embeddings']
+            json_items = ijson.items(f_json, 'item')
+            for i, (json_rec, np_rec) in enumerate(zip(json_items, np_data)):
+
+                title = glom(json_rec, self.key_title, default='N/A')
+                abstract = glom(json_rec, self.key_abstract, default='N/A')
+
+                yield i,title,abstract, np_rec
 
     def get_record(self,target_index):
-
 
         r = self.get_single_record(target_index)
         e = self.get_single_embedding(target_index)
 
-
         title = glom(r, self.key_title, default='N/A')
         abstract = glom(r, self.key_abstract, default='N/A')
 
-        print(title)
-        print()
-        print(abstract)
-
-
-        # abstract = glom(s, target, default='N/A')
-
-        return
+        return title,abstract,e
 
 
 
@@ -78,9 +82,18 @@ def main():
 
     doc = datasources[keys[0]]
 
-    ds = datasource(doc)
 
-    ds.get_record(0)
+    j = 0
+
+    for i,doc in datasources.items():
+
+        ds = datasource(doc)
+
+        for i,t,a,e in ds.stream_records():
+
+            print(j,t)
+
+            j = j + 1
 
 
 
