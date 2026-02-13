@@ -10,7 +10,7 @@ DB_URL = os.environ.get("AZURE_COSMOS_ENDPOINT")
 DB_KEY = os.environ.get("AZURE_COSMOS_KEY")
 DB_NAME = os.environ.get("AZURE_COMOS_DATABASE_NAME")
 
-DATASOURCES = './database/data_sources.json'
+DATASOURCES = './data/data_sources.json'
 
 
 def get_bulk_data_sources(datasources=DATASOURCES):
