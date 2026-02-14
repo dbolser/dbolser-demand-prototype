@@ -21,7 +21,7 @@ def hybrid_search(container, query_text, query_embedding, top_k=5):
     
     # The query uses RRF to combine the scores of vector distance and text relevance
     search_query = f"""
-    SELECT TOP {top_k} c.title, c.abstract, c.source_id
+    SELECT TOP {top_k} c.title, c.abstract
     FROM c
     ORDER BY RANK RRF(
         FullTextScore(c.title, c.abstract),
@@ -40,6 +40,31 @@ def hybrid_search(container, query_text, query_embedding, top_k=5):
     except Exception as e:
         print(f"An error occurred during hybrid search: {e}")
         return []
+    
+def search_cancer_drug(container):
+    """
+    Executes a fuzzy full-text search for 'red' and 'bycycle' (typo-tolerant).
+    """
+    
+    # Defining the query exactly as requested
+    query = """
+    SELECT TOP 10 c.title
+    FROM c
+    WHERE FullTextContains(c.title, {"term": "cancer", "distance": 1}) 
+      AND FullTextContains(c.title, {"term": "drug", "distance": 2})
+    """
+
+    # Executing the query
+    # enable_cross_partition_query is usually required for global searches
+    items = container.query_items(
+        query=query,
+        enable_cross_partition_query=True
+    )
+
+    # Convert the resulting proxy object to a list
+    results = list(items)
+    
+    return results
 
 
 def vector_search(container, query_embedding, top_k=5):
@@ -85,6 +110,10 @@ def embedding(text_to_embed,client):
 
 
 
+
+
+
+
 def main():
 
     client = CosmosClient(DB_URL, credential=DB_KEY)
@@ -101,16 +130,22 @@ def main():
 
     query_text = "a method to detect breast cancer"
 
+
+    """"
+
+
     query_vector = embedding(query_text,aiclient)
+    search_results = vector_search(container, query_vector, top_k=5)
+    for sr in search_results:
+        print(sr['SimilarityScore'],sr['title'])
+    print()
 
-    search_results = vector_search(container, query_vector, top_k=100)
+    """
 
-    print(search_results)
-
+    search_results = search_cancer_drug(container)
 
     for sr in search_results:
-        print(sr)
-        print()
+        print(sr['title'])
 
 
 
