@@ -9,6 +9,7 @@ from glom import glom
 import uuid
 from azure.cosmos import CosmosClient, PartitionKey, exceptions
 from tqdm import tqdm
+import asyncio
 
 load_dotenv()
 
@@ -172,7 +173,7 @@ def upload_data(container_name,document):
 
     return
 
-def upload_batch(container_name,index,batchsize):
+def upload_batch(container_name,index,batchsize=None):
 
     client = CosmosClient(DB_URL, credential=DB_KEY)
     database = client.get_database_client(DB_NAME)
@@ -185,82 +186,81 @@ def upload_batch(container_name,index,batchsize):
     doc = datasources[sid]
     ds = datasource(doc,sid)
 
-    count = 0
+    N = ds.get_N()
 
-    for record in tqdm(ds.stream_records(), total=batchsize, desc="Uploading"):
+    if batchsize == None:
+        for record in tqdm(ds.stream_records(), total=N, desc="Uploading"):
+            container.upsert_item(record)
+    else:
 
-        container.upsert_item(record)
-        count = count + 1
-        if count >= batchsize:
-            break
+        count = 0
+        for record in tqdm(ds.stream_records(), total=batchsize, desc="Uploading"):
+
+            container.upsert_item(record)
+            count = count + 1
+            if count >= batchsize:
+                break
 
     return
 
 
-#build_vector_db(DB_CONTAINER_NAME)
-
-    
+build_vector_db(DB_CONTAINER_NAME)
+ 
 #Asynchronious upload 
    
-import asyncio
-from azure.cosmos.aio import CosmosClient
-import uuid
-from tqdm.asyncio import tqdm
+def upload_all():
+    
+    from azure.cosmos.aio import CosmosClient
 
-# 1. Fixed the Bulk Upload Function
-async def bulk_upload(container, ds, batchsize):
-    tasks = []
-    count = 0
+    async def upload_batch_async(container_name, batch):
+        # Use the async client
+        client = CosmosClient(DB_URL, credential=DB_KEY)
+        database = client.get_database_client(DB_NAME)
+        container = database.get_container_client(container_name)
 
-    for record in ds.stream_records():
 
-        tasks.append(container.upsert_item(record))
+        tasks = []
+        count = 0
 
-        count = count + 1
-        if count >= batchsize:
-            break
+        async with client: # Ensures the client connection pool is closed properly
+            for record in batch:
+                
+                # Create a task for each upsert (don't await it yet)
+                task = asyncio.create_task(container.upsert_item(record))
+                tasks.append(task)
+                count += 1
 
-    # 2. This executes all network requests in parallel
-    await asyncio.gather(*tasks)
+            # This line executes all upserts in parallel
+            await asyncio.gather(*tasks)
 
-async def bulk_upload_with_progress(container, ds, batchsize):
-    tasks = []
-    count = 0
-    for record in ds.stream_records():
-        tasks.append(container.upsert_item(record))
-        count = count + 1
-        if count >= batchsize:
-            break
-
-    for f in tqdm.as_completed(tasks, total=len(tasks), desc="Processing Batch"):
-        await f
-
-async def main():
-
-    batchsize = 50
+    index = 0
+    batchsize = 40
 
     datasources = get_bulk_data_sources()
     keys = list(datasources.keys())
-    sid = keys[0]
-
+    sid = keys[index]
+    
     doc = datasources[sid]
-    DS = datasource(doc,sid)
+    ds = datasource(doc, sid)
+    N = ds.get_N()
 
-    N = DS.get_N()
+    batch = []
+    for record in tqdm(ds.stream_records(), total=N, desc="Uploading"):
+        batch.append(record)
+        if len(batch) ==  batchsize:
+            asyncio.run(upload_batch_async(DB_CONTAINER_NAME,batch))
+            batch = []
 
-    NBATCHS = int(N/batchsize) + 1
-    NBATCHS*batchsize
+    if len(batch) > 0:
+        asyncio.run(upload_batch_async(DB_CONTAINER_NAME,batch))
 
-    print(N, NBATCHS*batchsize)
+    return
 
-    for i in tqdm(range(0,NBATCHS)):
 
-        async with CosmosClient(DB_URL, DB_KEY,) as client:
-            database = client.get_database_client(DB_NAME)
-            container = database.get_container_client(DB_CONTAINER_NAME)
-            
-            await bulk_upload(container, DS, batchsize)
-
+# To run the whole process:
 if __name__ == "__main__":
 
-    asyncio.run(main())
+
+    upload_all()
+
+
