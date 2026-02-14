@@ -8,6 +8,7 @@ import numpy as np
 from glom import glom
 import uuid
 from azure.cosmos import CosmosClient, PartitionKey, exceptions
+from tqdm import tqdm
 
 load_dotenv()
 
@@ -90,7 +91,15 @@ class datasource:
         e = self.get_single_embedding(target_index)
 
         return self.transform(r,e)
-    
+
+def test_get_data():
+
+    datasources = get_bulk_data_sources()
+    keys = list(datasources.keys())
+    sid = keys[0]
+    doc = datasources[sid]
+    ds = datasource(doc,sid)
+    record = ds.get_record(0) 
 
 def build_vector_db(container_name):
 
@@ -151,7 +160,6 @@ def build_vector_db(container_name):
 
     return
 
-
 def upload_data(container_name,document):
 
     client = CosmosClient(DB_URL, credential=DB_KEY)
@@ -176,42 +184,76 @@ def upload_batch(container_name,index,batchsize):
 
     count = 0
 
-    for record in ds.stream_records():
+    for record in tqdm(ds.stream_records(), total=batchsize, desc="Uploading"):
 
         container.upsert_item(record)
         count = count + 1
-        if count >batchsize:
+        if count >= batchsize:
             break
 
     return
-
-
-
-
-def test_get_data():
-    datasources = get_bulk_data_sources()
-
-    keys = list(datasources.keys())
-
-    sid = keys[0]
-    doc = datasources[sid]
-    
-
-    ds = datasource(doc,sid)
-    record = ds.get_record(0)
-
-
-    upload_data(DB_CONTAINER_NAME,record)
-
 
 
 def main():
 
     upload_batch(DB_CONTAINER_NAME,0,100)
 
+#Asynchronious upload 
    
+import asyncio
+from azure.cosmos.aio import CosmosClient
+import uuid
+from tqdm.asyncio import tqdm
 
+# 1. Fixed the Bulk Upload Function
+async def bulk_upload(container, ds, batchsize):
+    tasks = []
+    count = 0
+
+    for record in ds.stream_records():
+
+        tasks.append(container.upsert_item(record))
+
+        count = count + 1
+        if count >= batchsize:
+            break
+
+    # 2. This executes all network requests in parallel
+    await asyncio.gather(*tasks)
+
+async def bulk_upload_with_progress(container, ds, batchsize):
+    tasks = []
+    count = 0
+    for record in ds.stream_records():
+        tasks.append(container.upsert_item(record))
+        count = count + 1
+        if count >= batchsize:
+            break
+
+    for f in tqdm.as_completed(tasks, total=len(tasks), desc="Processing Batch"):
+        await f
+
+async def main():
+
+    datasources = get_bulk_data_sources()
+    keys = list(datasources.keys())
+    sid = keys[0]
+
+    doc = datasources[sid]
+    DS = datasource(doc,sid)
+
+
+
+    for i in tqdm(range(0,3)):
+
+        # 3. Create the client once (Singleton pattern)
+        async with CosmosClient(DB_URL, DB_KEY,) as client:
+            database = client.get_database_client(DB_NAME)
+            container = database.get_container_client(DB_CONTAINER_NAME)
+            
+            # Run your upload
+            await bulk_upload(container, DS, 10)
 
 if __name__ == "__main__":
-    main()
 
+    asyncio.run(main())
