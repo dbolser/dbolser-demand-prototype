@@ -4,10 +4,10 @@ import json
 import ijson
 import sys
 import argparse
-from azure.cosmos import CosmosClient, PartitionKey, exceptions
 import numpy as np 
 from glom import glom
 import uuid
+from azure.cosmos import CosmosClient, PartitionKey, exceptions
 
 load_dotenv()
 
@@ -17,17 +17,7 @@ DB_NAME = os.environ.get("AZURE_COMOS_DATABASE_NAME")
 
 DB_CONTAINER_NAME = "grants"
 
-
 DATASOURCES = './data/data_sources.json'
-
-def get_cosmos_client():
-    
-    """
-    Connects to the Azure Cosmos DB Emulator.
-    If using a real Azure instance, replace URL and Key.
-    """
-    
-    return CosmosClient(DB_URL, credential=DB_KEY)
 
 def get_bulk_data_sources(datasources=DATASOURCES):
 
@@ -171,10 +161,34 @@ def upload_data(container_name,document):
 
     return
 
+def upload_batch(container_name,index,batchsize):
+
+    client = CosmosClient(DB_URL, credential=DB_KEY)
+    database = client.get_database_client(DB_NAME)
+    container = database.get_container_client(container_name)
+
+    datasources = get_bulk_data_sources()
+    keys = list(datasources.keys())
+    sid = keys[index]
+
+    doc = datasources[sid]
+    ds = datasource(doc,sid)
+
+    count = 0
+
+    for record in ds.stream_records():
+
+        container.upsert_item(record)
+        count = count + 1
+        if count >batchsize:
+            break
+
+    return
+
+
 
 
 def test_get_data():
-
     datasources = get_bulk_data_sources()
 
     keys = list(datasources.keys())
@@ -186,13 +200,14 @@ def test_get_data():
     ds = datasource(doc,sid)
     record = ds.get_record(0)
 
+
     upload_data(DB_CONTAINER_NAME,record)
 
-    return
+
 
 def main():
 
-    test_get_data()
+    upload_batch(DB_CONTAINER_NAME,0,100)
 
    
 
