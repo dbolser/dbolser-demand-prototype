@@ -9,9 +9,14 @@ import numpy as np
 from glom import glom
 import uuid
 
+load_dotenv()
+
 DB_URL = os.environ.get("AZURE_COSMOS_ENDPOINT")
 DB_KEY = os.environ.get("AZURE_COSMOS_KEY")
 DB_NAME = os.environ.get("AZURE_COMOS_DATABASE_NAME")
+
+DB_CONTAINER_NAME = "grants"
+
 
 DATASOURCES = './data/data_sources.json'
 
@@ -97,13 +102,12 @@ class datasource:
         return self.transform(r,e)
     
 
-def build_vector_db():
+def build_vector_db(container_name):
 
-    client = CosmosClient("AZURE_COSMOS_ENDPOINT", "AZURE_COSMOS_KEY")
-    database = client.get_database_client("AZURE_COMOS_DATABASE_NAME")
+    client = CosmosClient(DB_URL, credential=DB_KEY)
 
-    # 2. Define Vector Embedding Policy
-    # Describes the vector data (path, dimensions, and math function)
+    database = client.get_database_client(DB_NAME)
+
     vector_embedding_policy = {
         "vectorEmbeddings": [
             {
@@ -115,20 +119,14 @@ def build_vector_db():
         ]
     }
 
-    # 3. Define Full Text Policy
-    # Describes which string fields will be searchable by keywords
     full_text_policy = {
         "defaultLanguage": "en-US",
         "fullTextPaths": [
-            {
-                "path": "/description",
-                "language": "en-US"
-            }
+            {"path": "/title","language": "en-US"},
+            {"path": "/abstract","language": "en-US"}
         ]
     }
 
-    # 4. Define Indexing Policy
-    # Tells Cosmos DB how to build the physical search indexes
     indexing_policy = {
         "indexingMode": "consistent",
         "automatic": True,
@@ -136,7 +134,8 @@ def build_vector_db():
             {"path": "/*"}
         ],
         "excludedPaths": [
-            {"path": "/embedding/*"} # Vectors are indexed separately
+            {"path": "/embedding/*"},
+            {"path": "/original/*"}  
         ],
         "vectorIndexes": [
             {"path": "/embedding", "type": "diskANN"}
@@ -147,43 +146,56 @@ def build_vector_db():
         ]
     }
 
-    # 5. Create the Container
     try:
         container = database.create_container_if_not_exists(
-            id="HybridProducts",
-            partition_key=PartitionKey(path="/category"),
+            id=container_name,
+            partition_key=PartitionKey(path="/source_id"),
             indexing_policy=indexing_policy,
             vector_embedding_policy=vector_embedding_policy,
-            full_text_policy=full_text_policy,
-            offer_throughput=400
+            full_text_policy=full_text_policy
         )
         print("Container 'HybridProducts' created with Hybrid Search policies.")
 
     except exceptions.CosmosHttpResponseError as e:
         print(f"Error creating container: {e.message}")
 
+    return
 
 
-    container = database.create_container_if_not_exists(
-        id="VectorStore",
-        partition_key=PartitionKey(path="/category"),
-        indexing_policy=indexing_policy,
-        vector_embedding_policy=vector_embedding_policy
-    )
+def upload_data(container_name,document):
 
-def main():
+    client = CosmosClient(DB_URL, credential=DB_KEY)
+    database = client.get_database_client(DB_NAME)
+    container = database.get_container_client(container_name)
+    container.upsert_item(document)
+
+    return
+
+
+
+def test_get_data():
 
     datasources = get_bulk_data_sources()
 
     keys = list(datasources.keys())
 
-    doc = datasources[keys[0]]
     sid = keys[0]
+    doc = datasources[sid]
+    
 
     ds = datasource(doc,sid)
     record = ds.get_record(0)
 
-    print(record)
+    upload_data(DB_CONTAINER_NAME,record)
+
+    return
+
+def main():
+
+    test_get_data()
+
+   
+
 
 if __name__ == "__main__":
     main()
