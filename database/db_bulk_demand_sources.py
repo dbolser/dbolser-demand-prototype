@@ -15,6 +15,15 @@ DB_NAME = os.environ.get("AZURE_COMOS_DATABASE_NAME")
 
 DATASOURCES = './data/data_sources.json'
 
+def get_cosmos_client():
+    
+    """
+    Connects to the Azure Cosmos DB Emulator.
+    If using a real Azure instance, replace URL and Key.
+    """
+    
+    return CosmosClient(DB_URL, credential=DB_KEY)
+
 def get_bulk_data_sources(datasources=DATASOURCES):
 
     with open(datasources, 'r') as f:
@@ -86,6 +95,81 @@ class datasource:
         e = self.get_single_embedding(target_index)
 
         return self.transform(r,e)
+    
+
+def build_vector_db():
+
+    client = CosmosClient("AZURE_COSMOS_ENDPOINT", "AZURE_COSMOS_KEY")
+    database = client.get_database_client("AZURE_COMOS_DATABASE_NAME")
+
+    # 2. Define Vector Embedding Policy
+    # Describes the vector data (path, dimensions, and math function)
+    vector_embedding_policy = {
+        "vectorEmbeddings": [
+            {
+                "path": "/embedding",
+                "dataType": "float32",
+                "distanceFunction": "cosine",
+                "dimensions": 1536
+            }
+        ]
+    }
+
+    # 3. Define Full Text Policy
+    # Describes which string fields will be searchable by keywords
+    full_text_policy = {
+        "defaultLanguage": "en-US",
+        "fullTextPaths": [
+            {
+                "path": "/description",
+                "language": "en-US"
+            }
+        ]
+    }
+
+    # 4. Define Indexing Policy
+    # Tells Cosmos DB how to build the physical search indexes
+    indexing_policy = {
+        "indexingMode": "consistent",
+        "automatic": True,
+        "includedPaths": [
+            {"path": "/*"}
+        ],
+        "excludedPaths": [
+            {"path": "/embedding/*"} # Vectors are indexed separately
+        ],
+        "vectorIndexes": [
+            {"path": "/embedding", "type": "diskANN"}
+        ],
+        "fullTextIndexes": [
+            {"path": "/title"},
+            {"path": "/abstract"}
+        ]
+    }
+
+    # 5. Create the Container
+    try:
+        container = database.create_container_if_not_exists(
+            id="HybridProducts",
+            partition_key=PartitionKey(path="/category"),
+            indexing_policy=indexing_policy,
+            vector_embedding_policy=vector_embedding_policy,
+            full_text_policy=full_text_policy,
+            offer_throughput=400
+        )
+        print("Container 'HybridProducts' created with Hybrid Search policies.")
+
+    except exceptions.CosmosHttpResponseError as e:
+        print(f"Error creating container: {e.message}")
+
+
+
+    container = database.create_container_if_not_exists(
+        id="VectorStore",
+        partition_key=PartitionKey(path="/category"),
+        indexing_policy=indexing_policy,
+        vector_embedding_policy=vector_embedding_policy
+    )
 
 def main():
 

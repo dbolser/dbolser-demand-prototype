@@ -20,7 +20,6 @@ def get_cosmos_client():
     If using a real Azure instance, replace URL and Key.
     """
     
-    # Disable SSL verification for local emulator self-signed certs
 
     return CosmosClient(DB_URL, credential=DB_KEY)
 
