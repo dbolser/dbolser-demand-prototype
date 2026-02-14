@@ -53,7 +53,10 @@ class datasource:
         with np.load(self.path_vectors, mmap_mode='r') as archive:
             return archive['embeddings'][target_index]
         
-
+    def get_N(self):
+        with np.load(self.path_vectors, mmap_mode='r') as archive:
+            return len(archive['embeddings'])
+        
     def transform(self,r,e):
 
         title = glom(r, self.key_title, default='N/A')
@@ -194,10 +197,9 @@ def upload_batch(container_name,index,batchsize):
     return
 
 
-def main():
+#build_vector_db(DB_CONTAINER_NAME)
 
-    upload_batch(DB_CONTAINER_NAME,0,100)
-
+    
 #Asynchronious upload 
    
 import asyncio
@@ -235,6 +237,8 @@ async def bulk_upload_with_progress(container, ds, batchsize):
 
 async def main():
 
+    batchsize = 50
+
     datasources = get_bulk_data_sources()
     keys = list(datasources.keys())
     sid = keys[0]
@@ -242,17 +246,20 @@ async def main():
     doc = datasources[sid]
     DS = datasource(doc,sid)
 
+    N = DS.get_N()
 
+    NBATCHS = int(N/batchsize) + 1
+    NBATCHS*batchsize
 
-    for i in tqdm(range(0,3)):
+    print(N, NBATCHS*batchsize)
 
-        # 3. Create the client once (Singleton pattern)
+    for i in tqdm(range(0,NBATCHS)):
+
         async with CosmosClient(DB_URL, DB_KEY,) as client:
             database = client.get_database_client(DB_NAME)
             container = database.get_container_client(DB_CONTAINER_NAME)
             
-            # Run your upload
-            await bulk_upload(container, DS, 10)
+            await bulk_upload(container, DS, batchsize)
 
 if __name__ == "__main__":
 
