@@ -125,24 +125,9 @@ def test_get_data():
 
     i = 6
     record = ds.get_record(i)
-
     original = record['original']
 
     print(original)
-
-    original_safe = process_decimals(original)
-
-    json_dumped = json.dumps(original_safe, separators=(",", ":"))
-
-
-    print()
-
-    print(original_safe)
-
-    print()
-
-    print(json_dumped)    
-
 
     return 
 

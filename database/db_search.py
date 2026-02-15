@@ -12,6 +12,8 @@ DB_CONTAINER_NAME = "grants"
 
 EMBEDDING_MODEL = os.environ['EMBEDDING_MODEL']
 
+# Note : 165519 for index 2 Request entitiy too large
+
 
 def hybrid_search(container, query_text, query_embedding, top_k=5):
     """
