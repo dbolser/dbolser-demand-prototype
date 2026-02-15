@@ -23,6 +23,8 @@ DB_CONTAINER_NAME = "grants"
 
 DATASOURCES = './data/data_sources.json'
 
+# Note : 165519 for index 2 Request entitiy too large
+
 def process_decimals(obj):
     """
     Recursively finds Decimal objects in a dict or list 
@@ -287,8 +289,8 @@ def upload_all():
 if __name__ == "__main__":
 
     
-    upload_all()
+    #upload_all()
 
-    #test_get_data()
+    test_get_data()
 
 
