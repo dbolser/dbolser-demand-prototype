@@ -1,4 +1,5 @@
 import os
+import concurrent.futures
 from azure.cosmos import CosmosClient
 from openai import AzureOpenAI
 from dotenv import load_dotenv
@@ -150,6 +151,27 @@ def embeddings(data,client,max_tokens=8192):
     return True,embeddings
 
 
+def search_all_embeddings_parallel(container, query_embeddings, source_ids, top_k=5):
+    """
+    Performs parallel vector searches for multiple query embeddings.
+    """
+    results = []
+    with concurrent.futures.ThreadPoolExecutor() as executor:
+        futures = [
+            executor.submit(vector_search_source_ids, container, embed, source_ids, top_k)
+            for embed in query_embeddings
+        ]
+        
+        for future in futures:
+            try:
+                results.append(future.result())
+            except Exception as e:
+                print(f"Parallel search failed for an embedding: {e}")
+                results.append([])
+                
+    return results
+
+
 def main():
 
     client = CosmosClient(DB_URL, credential=DB_KEY)
@@ -168,19 +190,15 @@ def main():
 
 
 
-    query_vector = es[0]
-
-
     sources = ["efc9689c-b321-400a-bf7a-361f73e718df","e041b127-eff0-4542-a0fe-d3fc19e7165a","ad3b7f15-acaa-48fe-a679-630981b01dbf"]
+    
+    all_results = search_all_embeddings_parallel(container, es, sources, top_k=10)
 
-    #sources = ["ad3b7f15-acaa-48fe-a679-630981b01dbf"]
-
-
-    search_results = vector_search_source_ids(container, query_vector, sources,top_k=5)
-    for sr in search_results:
-        
-        print("-"*50)
-        print(sr['SimilarityScore'],sr['source_name'],sr['id'],sr['title'])
+    for i, search_results in enumerate(all_results):
+        print(f"\nResults for embedding index {i}:")
+        for sr in search_results:
+            print("-"*50)
+            print(sr['SimilarityScore'],sr['source_name'],sr['id'],sr['title'])
         print()
 
 
