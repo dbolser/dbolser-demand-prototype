@@ -287,6 +287,58 @@ class AsyncEmbeddingGenerator:
         return True, embeddings
 
 
+def generate_analysis_results(records_data, search_results_list, source_info=None, default_scores=None):
+    """
+    Generate analysis results in the format of ANALYIS_RESULTS_01 and ANALYIS_RESULTS_02.
+    
+    Args:
+        records_data: List of record dictionaries with 'title' and 'summary' fields
+        search_results_list: List of search results from search_all_embeddings, one per record
+        source_info: Optional dict mapping source_uuid to source information
+        default_scores: Optional dict with default score values (total, market, competitive, funding)
+    
+    Returns:
+        List of formatted analysis result objects matching the mock_db_data structure
+    """
+    if default_scores is None:
+        default_scores = {"total": 0.0, "market": 0.0, "competitive": 0.0, "funding": 0.0}
+    
+    analysis_results = []
+    
+    for record_idx, (record, search_results) in enumerate(zip(records_data, search_results_list)):
+        # Extract record UUID if present, otherwise use index-based UUID
+        record_uuid = record.get('uuid', f"record-{record_idx}")
+        
+        # Format references from search results
+        references = []
+        for result in search_results:
+            reference = {
+                "uuid": result.get('id', ''),
+                "title": result.get('title', ''),
+                "summary": {
+                    "summary": result.get('abstract', '')
+                },
+                "date": result.get('date', ''),
+                "score": result.get('SimilarityScore', 0.0),
+                "source_uuid": result.get('source_id', ''),
+                "source_name": result.get('source_name', '')
+            }
+            references.append(reference)
+        
+        # Build the analysis result object
+        analysis_result = {
+            "uuid": record_uuid,
+            "scores": record.get('scores', dict(default_scores)),
+            "title": record.get('title', ''),
+            "summary": record.get('summary', ''),
+            "references": references
+        }
+        
+        analysis_results.append(analysis_result)
+    
+    return analysis_results
+
+
 async def main():
     """
     Main async function demonstrating the usage of AsyncVectorSearch and AsyncEmbeddingGenerator.
@@ -326,6 +378,19 @@ async def main():
                 print("-" * 50)
                 print(sr['SimilarityScore'], sr['source_name'], sr['id'], sr['title'])
             print()
+        
+        # Generate formatted analysis results
+        records = [RECORD_01, RECORD_02, RECORD_03]
+        analysis_results = generate_analysis_results(records, all_results)
+        
+        # Print formatted analysis results
+        print("\n" + "=" * 80)
+        print("FORMATTED ANALYSIS RESULTS")
+        print("=" * 80)
+        import json
+        print(json.dumps(analysis_results, indent=2))
+        
+        return analysis_results
 
 
 if __name__ == "__main__":
