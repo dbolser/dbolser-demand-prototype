@@ -351,6 +351,30 @@ class CosmosDBClient:
         except exceptions.CosmosHttpResponseError as e:
             raise Exception(f"Failed to check analysis existence: {e.message}")
 
+    def update_analysis(self, analysis_id: str, updated_data: Dict[str, Any]) -> bool:
+        """
+        Update an analysis document (typically to add results and update status).
+
+        Args:
+            analysis_id: UUID string for the analysis
+            updated_data: Complete document with modifications
+
+        Returns:
+            True if updated successfully
+
+        Raises:
+            Exception: If update fails due to system error
+        """
+        try:
+            container = self._get_container("analysis")
+            # Ensure id is present
+            updated_data["id"] = analysis_id
+            container.upsert_item(updated_data)
+            return True
+        except exceptions.CosmosHttpResponseError as e:
+            raise Exception(f"Failed to update analysis: {e.message}")
+
+
     # ============== REPORT OPERATIONS ==============
 
     def create_report(self, report_id: str, report_data: Dict[str, Any]) -> bool:

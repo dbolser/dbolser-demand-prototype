@@ -1,0 +1,41 @@
+{
+  "efc9689c-b321-400a-bf7a-361f73e718df": {
+    "name": "Grants.Gov",
+    "ingest":true,
+    "metadata": {
+      "type": "Internal",
+      "category":"Grants",
+      "geography":"USA",
+      "path_records": null,
+      "path_vectors": null,
+      "key_title":"opportunity_title",
+      "key_abstract":"summary.summary_description"
+    }
+  },
+  "e041b127-eff0-4542-a0fe-d3fc19e7165a": {
+    "name": "SBIR.GOV",
+    "ingest":false,
+    "metadata": {
+      "type": "Internal",
+      "category":"Grants",
+      "geography":"USA",
+      "path_records": null,
+      "path_vectors": null,
+      "key_title":null,
+      "key_abstract":null
+    }
+  },
+  "ad3b7f15-acaa-48fe-a679-630981b01dbf": {
+    "name": "UKIR",
+     "ingest":false,
+    "metadata": {
+      "type": "Internal",
+      "category":"Grants",
+      "geography":"UK",
+      "path_records": null,
+      "path_vectors": null,
+      "key_title":null,
+      "key_abstract":null
+    }
+  }
+}

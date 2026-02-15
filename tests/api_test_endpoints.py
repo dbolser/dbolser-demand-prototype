@@ -312,6 +312,95 @@ def test_15_error_incomplete_report():
     assert response.status_code in [404, 400, 202, 425], f"Expected error/pending status, got {response.status_code}"
     print("✓ Test passed: Incomplete report correctly handled\n")
 
+def test_16_create_analysis_and_fetch_scores():
+    """Test 16: Create New Analysis and Fetch Scores (with polling)"""
+    import time
+    
+    # Step 1: Create a new analysis
+    analyze_url = f"{BASE_URL}/analyze"
+    analyze_payload = {
+        "portfolio_uuid": shared_data.get("portfolio_uuid"),
+        "org_uuid": shared_data.get("org_uuid"),
+        "sources": ['efc9689c-b321-400a-bf7a-361f73e718df']
+    }
+    analyze_response = requests.post(analyze_url, data=json.dumps(analyze_payload), headers=headers)
+    print_test_result("Test 16a: Create New Analysis", analyze_response)
+    
+    assert analyze_response.status_code == 200, f"Expected 200, got {analyze_response.status_code}"
+    analysis_uuid = analyze_response.json().get("analysis_uuid")
+    assert analysis_uuid, "No analysis_uuid returned from /analyze"
+    print(f"✓ Analysis created: {analysis_uuid}\n")
+    
+    # Step 2: Poll for analysis completion (with timeout)
+    scores_url = f"{BASE_URL}/scores"
+    scores_payload = {
+        "org_uuid": shared_data.get("org_uuid"),
+        "analysis_uuid": analysis_uuid
+    }
+    
+    max_retries = 30  # 30 retries
+    retry_delay = 2   # 2 seconds between retries
+    analysis_complete = False
+    
+    print(f"Polling for analysis completion (max {max_retries * retry_delay} seconds)...")
+    
+    for attempt in range(max_retries):
+        time.sleep(retry_delay)
+        scores_response = requests.post(scores_url, data=json.dumps(scores_payload), headers=headers)
+        
+        if scores_response.status_code == 200:
+            # Analysis might be complete
+            response_data = scores_response.json()
+            status = response_data.get("status", "")
+            
+            if status == "complete":
+                print(f"✓ Analysis completed after ~{(attempt + 1) * retry_delay} seconds")
+                print_test_result("Test 16b: Fetch Completed Scores", scores_response)
+                
+                # Verify analysis results structure
+                assert "analysis_results" in response_data, "Missing analysis_results in response"
+                analysis_results = response_data["analysis_results"]
+                assert isinstance(analysis_results, list), "analysis_results should be a list"
+                
+                if len(analysis_results) > 0:
+                    # Verify result structure
+                    first_result = analysis_results[0]
+                    assert "uuid" in first_result, "Missing uuid in analysis result"
+                    assert "title" in first_result, "Missing title in analysis result"
+                    assert "summary" in first_result, "Missing summary in analysis result"
+                    assert "references" in first_result, "Missing references in analysis result"
+                    assert "scores" in first_result, "Missing scores in analysis result"
+                    
+                    print(f"✓ Found {len(analysis_results)} result(s) with proper structure")
+                    print(f"✓ First result has {len(first_result['references'])} reference(s)")
+                
+                analysis_complete = True
+                break
+            elif status == "failed":
+                error_msg = response_data.get("error", "Unknown error")
+                print(f"✗ Analysis failed: {error_msg}")
+                assert False, f"Analysis failed: {error_msg}"
+            else:
+                print(f"  Attempt {attempt + 1}/{max_retries}: Status is '{status}', retrying...")
+        elif scores_response.status_code == 404:
+            # Analysis not ready or error message
+            response_data = scores_response.json() if scores_response.headers.get('content-type', '').startswith('application/json') else {}
+            error = response_data.get("error", "Unknown error")
+            if "not ready" in error.lower() or "initialized" in error.lower():
+                print(f"  Attempt {attempt + 1}/{max_retries}: Analysis not ready, retrying...")
+            else:
+                print(f"✗ Unexpected error: {error}")
+                assert False, f"Unexpected error: {error}"
+        else:
+            print(f"  Attempt {attempt + 1}/{max_retries}: Status {scores_response.status_code}, retrying...")
+    
+    assert analysis_complete, f"Analysis did not complete within {max_retries * retry_delay} seconds"
+    print("✓ Test passed: Analysis created and scores fetched successfully\n")
+    
+    # Store for potential future tests
+    shared_data["completed_analysis_uuid"] = analysis_uuid
+
+
 if __name__ == "__main__":
 
     
@@ -347,4 +436,11 @@ if __name__ == "__main__":
     test_14b_error_analysis_in_progress()
     test_15_error_incomplete_report()
 
+    # Integration test - Create analysis and fetch scores
+    print("\n" + "="*50)
+    print("Running Integration Tests")
+    print("="*50 + "\n")
+    test_16_create_analysis_and_fetch_scores()
+
     print("All tests passed!")
+
