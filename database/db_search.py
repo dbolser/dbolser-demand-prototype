@@ -66,6 +66,56 @@ def search_cancer_drug(container):
     
     return results
 
+def get_top_ranked_medical_results(container):
+    """
+    Executes a ranked full-text search for 'drug' and 'cancer' in the title.
+    """
+    
+    # The query uses the RANK keyword to sort by the relevance score
+    # produced by the FullTextScore function.
+    query = """
+    SELECT TOP 10 c.id,c.title,c.abstract
+    FROM c
+    ORDER BY RANK FullTextScore(c.abstract, "drug", "cancer")
+    """
+
+    # execute_query returns a proxy object that we convert to a list
+    items = container.query_items(
+        query=query,
+        enable_cross_partition_query=True
+    )
+
+    results = list(items)
+    
+    return results
+
+def search_with_scores(container, term1="drug", term2="cancer"):
+    """
+    Executes a ranked full-text search and returns the relevance score for each item.
+    """
+    
+    # We include FullTextScore in the SELECT statement to see the value
+    query = """
+    SELECT TOP 10 
+        c.id, 
+        c.title
+    FROM c
+    ORDER BY RANK FullTextScore(c.title, @t1, @t2)
+    """
+
+    parameters = [
+        {"name": "@t1", "value": term1},
+        {"name": "@t2", "value": term2}
+    ]
+
+    items = container.query_items(
+        query=query,
+        parameters=parameters,
+        enable_cross_partition_query=True
+    )
+
+    return list(items)
+
 
 def vector_search(container, query_embedding, top_k=5):
     """
@@ -109,11 +159,6 @@ def embedding(text_to_embed,client):
     return response.data[0].embedding
 
 
-
-
-
-
-
 def main():
 
     client = CosmosClient(DB_URL, credential=DB_KEY)
@@ -142,10 +187,12 @@ def main():
 
     """
 
-    search_results = search_cancer_drug(container)
+    search_results = search_with_scores(container)
 
     for sr in search_results:
+        print(sr['id'])
         print(sr['title'])
+        print()
 
 
 

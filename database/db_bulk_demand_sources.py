@@ -10,6 +10,8 @@ import uuid
 from azure.cosmos import CosmosClient, PartitionKey, exceptions
 from tqdm import tqdm
 import asyncio
+from decimal import Decimal
+from datetime import datetime, date
 
 load_dotenv()
 
@@ -20,6 +22,20 @@ DB_NAME = os.environ.get("AZURE_COMOS_DATABASE_NAME")
 DB_CONTAINER_NAME = "grants"
 
 DATASOURCES = './data/data_sources.json'
+
+def process_decimals(obj):
+    """
+    Recursively finds Decimal objects in a dict or list 
+    and converts them to floats.
+    """
+    if isinstance(obj, list):
+        return [process_decimals(i) for i in obj]
+    elif isinstance(obj, dict):
+        return {k: process_decimals(v) for k, v in obj.items()}
+    elif isinstance(obj, Decimal):
+        return float(obj)
+    return obj
+
 
 def get_bulk_data_sources(datasources=DATASOURCES):
 
@@ -63,6 +79,8 @@ class datasource:
         title = glom(r, self.key_title, default='N/A')
         abstract = glom(r, self.key_abstract, default='N/A')
 
+        r_safe = process_decimals(r)
+
         record = {
             "id":str(uuid.uuid4()),
             "doc_type":"demand",
@@ -71,7 +89,7 @@ class datasource:
             "source_category":self.source_metadata['category'],
             "title":title,
             "abstract":abstract,
-            "original":r,
+            "original":r_safe,
             "embedding":e.tolist(),
             "summarized":False,
             "summary":None,
@@ -100,10 +118,33 @@ def test_get_data():
 
     datasources = get_bulk_data_sources()
     keys = list(datasources.keys())
-    sid = keys[0]
+    sid = keys[2]
     doc = datasources[sid]
     ds = datasource(doc,sid)
-    record = ds.get_record(0) 
+
+
+    i = 6
+    record = ds.get_record(i)
+
+    original = record['original']
+
+    print(original)
+
+    original_safe = process_decimals(original)
+
+    json_dumped = json.dumps(original_safe, separators=(",", ":"))
+
+
+    print()
+
+    print(original_safe)
+
+    print()
+
+    print(json_dumped)    
+
+
+    return 
 
 def build_vector_db(container_name):
 
@@ -204,7 +245,7 @@ def upload_batch(container_name,index,batchsize=None):
     return
 
 
-build_vector_db(DB_CONTAINER_NAME)
+#build_vector_db(DB_CONTAINER_NAME)
  
 #Asynchronious upload 
    
@@ -233,7 +274,7 @@ def upload_all():
             # This line executes all upserts in parallel
             await asyncio.gather(*tasks)
 
-    index = 0
+    index = 2
     batchsize = 40
 
     datasources = get_bulk_data_sources()
@@ -260,7 +301,9 @@ def upload_all():
 # To run the whole process:
 if __name__ == "__main__":
 
-
+    
     upload_all()
+
+    #test_get_data()
 
 
