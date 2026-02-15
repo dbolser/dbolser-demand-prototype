@@ -26,7 +26,7 @@ def vector_search(container, query_embedding, top_k=5):
 
     search_query = {
         "query": f"""
-            SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name, 
+            SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name, c.source_id,
             VectorDistance(c.embedding, @embedding) AS SimilarityScore
             FROM c
             ORDER BY VectorDistance(c.embedding, @embedding)
@@ -57,7 +57,7 @@ def vector_search_source_ids(container, query_embedding, source_ids, top_k=5):
     # The WHERE clause filters the space before/during the vector ranking
     search_query = {
         "query": f"""
-            SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name, 
+            SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name,c.source_id, 
             VectorDistance(c.embedding, @embedding) AS SimilarityScore
             FROM c
             WHERE c.source_id IN ({','.join(['@id' + str(i) for i in range(len(source_ids))])})
@@ -198,7 +198,7 @@ def main():
         print(f"\nResults for embedding index {i}:")
         for sr in search_results:
             print("-"*50)
-            print(sr['SimilarityScore'],sr['source_name'],sr['id'],sr['title'])
+            print(sr['SimilarityScore'],sr['source_id'],sr['id'],sr['title'])
         print()
 
 

@@ -68,7 +68,7 @@ class AsyncVectorSearch:
         """
         search_query = {
             "query": f"""
-                SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name, 
+                SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name,c.source_id, 
                 VectorDistance(c.embedding, @embedding) AS SimilarityScore
                 FROM c
                 ORDER BY VectorDistance(c.embedding, @embedding)
@@ -107,7 +107,7 @@ class AsyncVectorSearch:
         # The WHERE clause filters the space before/during the vector ranking
         search_query = {
             "query": f"""
-                SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name, 
+                SELECT TOP {top_k} c.id, c.title, c.abstract, c.source_name,c.source_id, 
                 VectorDistance(c.embedding, @embedding) AS SimilarityScore
                 FROM c
                 WHERE c.source_id IN ({','.join(['@id' + str(i) for i in range(len(source_ids))])})
@@ -362,11 +362,7 @@ async def main():
     async with AsyncVectorSearch(DB_URL, DB_KEY, DB_NAME, DB_CONTAINER_NAME) as search:
         
         # Define source IDs to filter by
-        sources = [
-            "efc9689c-b321-400a-bf7a-361f73e718df",
-            "e041b127-eff0-4542-a0fe-d3fc19e7165a",
-            "ad3b7f15-acaa-48fe-a679-630981b01dbf"
-        ]
+        sources =["efc9689c-b321-400a-bf7a-361f73e718df","e041b127-eff0-4542-a0fe-d3fc19e7165a","ad3b7f15-acaa-48fe-a679-630981b01dbf"]
         
         # Perform parallel asynchronous searches
         all_results = await search.search_all_embeddings(es, sources, top_k=10)
