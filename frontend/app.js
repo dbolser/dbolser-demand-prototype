@@ -372,30 +372,30 @@ function displaySources(sources) {
     const container = document.getElementById('sources-list');
     container.innerHTML = '';
 
-    if (!sources || Object.keys(sources).length === 0) {
+    if (!sources || sources.length === 0) {
         container.innerHTML = '<p style="color: var(--text-muted); margin-top: 1rem;">No sources available</p>';
         return;
     }
 
-    Object.entries(sources).forEach(([uuid, sourceData]) => {
+    sources.forEach((source) => {
         const item = document.createElement('div');
         item.className = 'source-item';
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
-        checkbox.id = `source-${uuid}`;
-        checkbox.value = uuid;
+        checkbox.id = `source-${source.uuid}`;
+        checkbox.value = source.uuid;
         checkbox.addEventListener('change', (e) => {
             if (e.target.checked) {
-                STATE.selectedSources.push(uuid);
+                STATE.selectedSources.push(source.uuid);
             } else {
-                STATE.selectedSources = STATE.selectedSources.filter(id => id !== uuid);
+                STATE.selectedSources = STATE.selectedSources.filter(id => id !== source.uuid);
             }
         });
 
         const label = document.createElement('label');
-        label.htmlFor = `source-${uuid}`;
-        label.textContent = sourceData.name || 'Unknown Source';
+        label.htmlFor = `source-${source.uuid}`;
+        label.textContent = source.name || 'Unknown Source';
 
         label.insertBefore(checkbox, label.firstChild);
         item.appendChild(label);
