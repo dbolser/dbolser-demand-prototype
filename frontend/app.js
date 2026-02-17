@@ -684,18 +684,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('config-form').addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const endpoint = document.getElementById('modal-endpoint-select').value;
         const apiKey = document.getElementById('modal-api-key').value;
         const orgUuid = document.getElementById('modal-org-uuid').value;
 
-        // Save to localStorage
-        localStorage.setItem('endpoint', endpoint);
+        // Save to localStorage (always use Azure as default)
+        localStorage.setItem('endpoint', 'azure');
         localStorage.setItem('apiKey', apiKey);
         localStorage.setItem('orgUuid', orgUuid);
         localStorage.setItem('hasVisited', 'true');
 
         // Update STATE
-        STATE.currentEndpoint = endpoint;
+        STATE.currentEndpoint = 'azure';
         STATE.apiKey = apiKey;
         STATE.orgUuid = orgUuid;
 
@@ -703,6 +702,15 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('config-modal').classList.add('hidden');
 
         showToast('Configuration saved successfully!', 'success');
+    });
+
+    // Handle logout button
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        // Clear all localStorage
+        localStorage.clear();
+
+        // Reload the page to show login modal again
+        location.reload();
     });
 
 
