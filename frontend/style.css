@@ -81,7 +81,7 @@ body {
     margin-bottom: 0;
 }
 
-.logout-btn {
+#logout-btn {
     width: auto;
     padding: var(--spacing-sm) var(--spacing-lg);
 }
