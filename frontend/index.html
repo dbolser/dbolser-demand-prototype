@@ -24,43 +24,7 @@
             <section class="panel left-panel">
                 <h2>Configuration & Portfolio</h2>
 
-                <!-- Endpoint Configuration -->
-                <div class="card" id="endpoint-config-card">
-                    <h3>Endpoint Configuration</h3>
-                    <div class="form-group">
-                        <label for="endpoint-select">Environment</label>
-                        <select id="endpoint-select">
-                            <option value="azure">Azure (Production)</option>
-                            <option value="local">Local (Development)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="endpoint-key">API Key</label>
-                        <input type="password" id="endpoint-key" placeholder="Enter API key">
-                    </div>
-                    <div class="endpoint-info">
-                        <small id="current-endpoint">Endpoint: Loading...</small>
-                    </div>
-                </div>
 
-                <!-- Organization -->
-                <div class="card" id="org-config-card">
-                    <h3>Organization</h3>
-                    <div id="org-setup">
-                        <div class="form-group">
-                            <label for="manual-org-uuid">Enter Org UUID</label>
-                            <input type="text" id="manual-org-uuid" placeholder="Enter org UUID">
-                            <button class="btn btn-primary" id="use-org-btn" style="margin-top: 0.5rem;">Use This
-                                Org</button>
-                        </div>
-                    </div>
-                    <div id="org-display" class="hidden">
-                        <div class="info-box">
-                            <label>Organization ID:</label>
-                            <code id="org-uuid">-</code>
-                        </div>
-                    </div>
-                </div>
 
                 <!-- Sources -->
                 <div class="card">
@@ -188,12 +152,19 @@
 
                 <form id="config-form">
                     <div class="form-group">
-                        <label for="modal-org-uuid">Organization ID</label>
-                        <input type="text" id="modal-org-uuid" placeholder="Enter your organization ID" required>
+                        <label for="modal-endpoint-select">Environment</label>
+                        <select id="modal-endpoint-select">
+                            <option value="azure">Azure (Production)</option>
+                            <option value="local">Local (Development)</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label for="modal-api-key">API Key</label>
                         <input type="password" id="modal-api-key" placeholder="Enter your API key" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="modal-org-uuid">Organization ID</label>
+                        <input type="text" id="modal-org-uuid" placeholder="Enter your organization ID" required>
                     </div>
                     <button type="submit" class="btn btn-primary">Login</button>
                 </form>

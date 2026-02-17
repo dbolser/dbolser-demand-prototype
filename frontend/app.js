@@ -80,10 +80,7 @@ function hideLoading() {
     document.getElementById('loading-overlay').classList.add('hidden');
 }
 
-function updateEndpointDisplay() {
-    const display = document.getElementById('current-endpoint');
-    display.textContent = `Endpoint: ${getBaseURL()}`;
-}
+
 
 // ========================================
 // API Functions
@@ -662,26 +659,20 @@ document.addEventListener('DOMContentLoaded', () => {
     // Check for saved configuration
     const savedApiKey = localStorage.getItem('apiKey');
     const savedOrgUuid = localStorage.getItem('orgUuid');
+    const savedEndpoint = localStorage.getItem('endpoint');
     const hasVisited = localStorage.getItem('hasVisited');
 
     // If user has saved credentials, load them
     if (savedApiKey) {
         STATE.apiKey = savedApiKey;
-        document.getElementById('endpoint-key').value = savedApiKey;
     }
 
     if (savedOrgUuid) {
         STATE.orgUuid = savedOrgUuid;
-        document.getElementById('org-uuid').textContent = savedOrgUuid;
-        document.getElementById('org-display').classList.remove('hidden');
-        document.getElementById('org-setup').classList.add('hidden');
-        document.getElementById('manual-org-uuid').value = savedOrgUuid;
     }
 
-    // Hide configuration sections if user has already configured
-    if (hasVisited) {
-        document.getElementById('endpoint-config-card').classList.add('hidden');
-        document.getElementById('org-config-card').classList.add('hidden');
+    if (savedEndpoint) {
+        STATE.currentEndpoint = savedEndpoint;
     }
 
     // Show modal on first visit
@@ -689,35 +680,24 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('config-modal').classList.remove('hidden');
     }
 
-    // Initialize
-    updateEndpointDisplay();
-
     // Handle modal configuration form
     document.getElementById('config-form').addEventListener('submit', (e) => {
         e.preventDefault();
 
+        const endpoint = document.getElementById('modal-endpoint-select').value;
         const apiKey = document.getElementById('modal-api-key').value;
         const orgUuid = document.getElementById('modal-org-uuid').value;
 
         // Save to localStorage
-        // localStorage.setItem('apiKey', apiKey);
-        // localStorage.setItem('orgUuid', orgUuid);
-        // localStorage.setItem('hasVisited', 'true');
+        localStorage.setItem('endpoint', endpoint);
+        localStorage.setItem('apiKey', apiKey);
+        localStorage.setItem('orgUuid', orgUuid);
+        localStorage.setItem('hasVisited', 'true');
 
         // Update STATE
+        STATE.currentEndpoint = endpoint;
         STATE.apiKey = apiKey;
         STATE.orgUuid = orgUuid;
-
-        // Update UI
-        document.getElementById('endpoint-key').value = apiKey;
-        document.getElementById('org-uuid').textContent = orgUuid;
-        document.getElementById('org-display').classList.remove('hidden');
-        document.getElementById('org-setup').classList.add('hidden');
-        document.getElementById('manual-org-uuid').value = orgUuid;
-
-        // Hide configuration sections after setup
-        document.getElementById('endpoint-config-card').classList.add('hidden');
-        document.getElementById('org-config-card').classList.add('hidden');
 
         // Hide modal
         document.getElementById('config-modal').classList.add('hidden');
@@ -725,30 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
         showToast('Configuration saved successfully!', 'success');
     });
 
-    // Endpoint Configuration
-    document.getElementById('endpoint-select').addEventListener('change', (e) => {
-        STATE.currentEndpoint = e.target.value;
-        updateEndpointDisplay();
-        showToast(`Switched to ${e.target.value} endpoint`, 'info');
-    });
 
-    document.getElementById('endpoint-key').addEventListener('input', (e) => {
-        STATE.apiKey = e.target.value;
-    });
-
-    // Organization
-    document.getElementById('use-org-btn').addEventListener('click', () => {
-        const manualUuid = document.getElementById('manual-org-uuid').value.trim();
-        if (manualUuid) {
-            STATE.orgUuid = manualUuid;
-            document.getElementById('org-uuid').textContent = STATE.orgUuid;
-            document.getElementById('org-display').classList.remove('hidden');
-            document.getElementById('org-setup').classList.add('hidden');
-            showToast('Using provided organization UUID', 'success');
-        } else {
-            showToast('Please enter a valid organization UUID', 'error');
-        }
-    });
 
     // Sources
     document.getElementById('fetch-sources-btn').addEventListener('click', getSources);
