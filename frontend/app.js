@@ -700,9 +700,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const orgUuid = document.getElementById('modal-org-uuid').value;
 
         // Save to localStorage
-        localStorage.setItem('apiKey', apiKey);
-        localStorage.setItem('orgUuid', orgUuid);
-        localStorage.setItem('hasVisited', 'true');
+        // localStorage.setItem('apiKey', apiKey);
+        // localStorage.setItem('orgUuid', orgUuid);
+        // localStorage.setItem('hasVisited', 'true');
 
         // Update STATE
         STATE.apiKey = apiKey;
