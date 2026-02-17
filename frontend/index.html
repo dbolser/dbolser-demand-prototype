@@ -25,7 +25,7 @@
                 <h2>Configuration & Portfolio</h2>
 
                 <!-- Endpoint Configuration -->
-                <div class="card">
+                <div class="card" id="endpoint-config-card">
                     <h3>Endpoint Configuration</h3>
                     <div class="form-group">
                         <label for="endpoint-select">Environment</label>
@@ -44,7 +44,7 @@
                 </div>
 
                 <!-- Organization -->
-                <div class="card">
+                <div class="card" id="org-config-card">
                     <h3>Organization</h3>
                     <div id="org-setup">
                         <div class="form-group">
@@ -179,6 +179,28 @@
 
         <!-- Toast Notifications -->
         <div id="toast-container"></div>
+
+        <!-- Initial Configuration Modal -->
+        <div id="config-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>Welcome to Demand Prototype</h2>
+                <p>Please configure your settings to get started.</p>
+
+                <form id="config-form">
+                    <div class="form-group">
+                        <label for="modal-api-key">API Key</label>
+                        <input type="password" id="modal-api-key" placeholder="Enter your API key" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modal-org-uuid">Organization ID</label>
+                        <input type="text" id="modal-org-uuid" placeholder="Enter your organization UUID" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Configuration</button>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script src="app.js"></script>

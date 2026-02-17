@@ -659,9 +659,71 @@ function displayReport(data) {
 // ========================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Check for saved configuration
+    const savedApiKey = localStorage.getItem('apiKey');
+    const savedOrgUuid = localStorage.getItem('orgUuid');
+    const hasVisited = localStorage.getItem('hasVisited');
+
+    // If user has saved credentials, load them
+    if (savedApiKey) {
+        STATE.apiKey = savedApiKey;
+        document.getElementById('endpoint-key').value = savedApiKey;
+    }
+
+    if (savedOrgUuid) {
+        STATE.orgUuid = savedOrgUuid;
+        document.getElementById('org-uuid').textContent = savedOrgUuid;
+        document.getElementById('org-display').classList.remove('hidden');
+        document.getElementById('org-setup').classList.add('hidden');
+        document.getElementById('manual-org-uuid').value = savedOrgUuid;
+    }
+
+    // Hide configuration sections if user has already configured
+    if (hasVisited) {
+        document.getElementById('endpoint-config-card').classList.add('hidden');
+        document.getElementById('org-config-card').classList.add('hidden');
+    }
+
+    // Show modal on first visit
+    if (!hasVisited) {
+        document.getElementById('config-modal').classList.remove('hidden');
+    }
+
     // Initialize
     updateEndpointDisplay();
-    document.getElementById('endpoint-key').value = STATE.apiKey;
+
+    // Handle modal configuration form
+    document.getElementById('config-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const apiKey = document.getElementById('modal-api-key').value;
+        const orgUuid = document.getElementById('modal-org-uuid').value;
+
+        // Save to localStorage
+        localStorage.setItem('apiKey', apiKey);
+        localStorage.setItem('orgUuid', orgUuid);
+        localStorage.setItem('hasVisited', 'true');
+
+        // Update STATE
+        STATE.apiKey = apiKey;
+        STATE.orgUuid = orgUuid;
+
+        // Update UI
+        document.getElementById('endpoint-key').value = apiKey;
+        document.getElementById('org-uuid').textContent = orgUuid;
+        document.getElementById('org-display').classList.remove('hidden');
+        document.getElementById('org-setup').classList.add('hidden');
+        document.getElementById('manual-org-uuid').value = orgUuid;
+
+        // Hide configuration sections after setup
+        document.getElementById('endpoint-config-card').classList.add('hidden');
+        document.getElementById('org-config-card').classList.add('hidden');
+
+        // Hide modal
+        document.getElementById('config-modal').classList.add('hidden');
+
+        showToast('Configuration saved successfully!', 'success');
+    });
 
     // Endpoint Configuration
     document.getElementById('endpoint-select').addEventListener('change', (e) => {
