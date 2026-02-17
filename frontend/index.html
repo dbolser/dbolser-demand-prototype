@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Demand Prototype - Portfolio Analysis</title>
+    <title>Enginuity Portfolio Analysis</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
     <div class="app-container">
         <!-- Header -->
         <header class="app-header">
-            <h1>Demand Prototype</h1>
+            <h1>Enginuity Portfolio Analysis</h1>
         </header>
 
         <!-- Main Content -->
@@ -183,21 +183,19 @@
         <!-- Initial Configuration Modal -->
         <div id="config-modal" class="modal hidden">
             <div class="modal-content">
-                <h2>Welcome to Demand Prototype</h2>
+                <h2>Welcome to Enginuity</h2>
                 <p>Please configure your settings to get started.</p>
 
                 <form id="config-form">
                     <div class="form-group">
+                        <label for="modal-org-uuid">Organization ID</label>
+                        <input type="text" id="modal-org-uuid" placeholder="Enter your organization ID" required>
+                    </div>
+                    <div class="form-group">
                         <label for="modal-api-key">API Key</label>
                         <input type="password" id="modal-api-key" placeholder="Enter your API key" required>
                     </div>
-
-                    <div class="form-group">
-                        <label for="modal-org-uuid">Organization ID</label>
-                        <input type="text" id="modal-org-uuid" placeholder="Enter your organization UUID" required>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Save Configuration</button>
+                    <button type="submit" class="btn btn-primary">Login</button>
                 </form>
             </div>
         </div>
