@@ -10,12 +10,19 @@ def get_base_url_and_headers(env):
     if env == "local":
         base_url = "http://localhost:7071/api"
         headers = {"Content-Type": "application/json"}
-    elif env == "main":
+    elif env == "func":
         auth_key = os.environ.get("AZURE_FUNCTION_KEY")
         if not auth_key:
             raise ValueError("AZURE_FUNCTION_KEY not found in environment variables for 'main' environment.")
         base_url = os.environ.get("AZURE_FUNCTION_URL")
         headers = {"Content-Type": "application/json", "x-functions-key": auth_key}
+    elif env == "trial":
+        auth_key = os.environ.get("USER_KEY")
+        if not auth_key:
+            raise ValueError("USER_KEY not found in environment variables")
+        base_url = os.environ.get("PUBLIC_API_URL")
+        headers = {"Content-Type": "application/json", "Ocp-Apim-Subscription-Key": auth_key}
+    
     else:
         raise ValueError(f"Unknown environment: {env}. Use 'local' or 'main'.")
     return base_url, headers
@@ -403,8 +410,8 @@ if __name__ == "__main__":
 
     
     parser = argparse.ArgumentParser(description="Run API tests against local or main environment.")
-    parser.add_argument("--env", type=str, default="local", choices=["local", "main"],
-                        help="Specify the environment to test against: 'local' or 'main'.")
+    parser.add_argument("--env", type=str, default="local", choices=["local", "func",'trial'],
+                        help="Specify the environment to test against: 'local', 'func or  'trial'.")
     args = parser.parse_args()
 
     BASE_URL, headers = get_base_url_and_headers(args.env)
