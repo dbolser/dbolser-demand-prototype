@@ -1,11 +1,8 @@
 # 1. Variables
 RESOURCE_GROUP="Demand"
 LOCATION="eastus"
-STORAGE_NAME="functeststore$RANDOM"  # Must be unique
-APP_NAME="functestapp$RANDOM" # Must be unique
-
-# 2. Create Resource Group
-az group create --name $RESOURCE_GROUP --location $LOCATION
+STORAGE_NAME="enginuityaistorage"  # Must be unique
+APP_NAME="enginuityaiservice" # Must be unique
 
 # 3. Create Storage Account (Required for Azure Functions)
 az storage account create \
@@ -28,7 +25,4 @@ az functionapp create \
   --os-type Linux \
   --storage-account $STORAGE_NAME
 
-# 5. Deploy your local code to Azure
-# (Make sure you are inside the 'azure-func-secure' folder)
-func azure functionapp publish $APP_NAME
 
