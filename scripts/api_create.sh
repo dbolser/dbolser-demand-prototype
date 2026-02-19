@@ -1,6 +1,6 @@
 # 1. Variables
 RESOURCE_GROUP="Demand"
-LOCATION="eastus"
+LOCATION="eastus2"
 STORAGE_NAME="enginuityaistorage"  # Must be unique
 APP_NAME="enginuityaiservice" # Must be unique
 
@@ -19,7 +19,7 @@ az functionapp create \
   --resource-group $RESOURCE_GROUP \
   --consumption-plan-location $LOCATION \
   --runtime python \
-  --runtime-version 3.10 \
+  --runtime-version 3.12 \
   --functions-version 4 \
   --name $APP_NAME \
   --os-type Linux \

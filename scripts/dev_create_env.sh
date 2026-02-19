@@ -1,6 +1,7 @@
 #!/bin/bash
-
-conda env remove --name demand
-conda create --name demand python=3.13.0
-conda activate demand
+cd ./backend
+conda env remove --name enginuityservice
+conda create --name enginuityservice python=3.12.12
+conda activate enginuityservice
 pip install -r requirements.txt
+
